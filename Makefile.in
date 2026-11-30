@@ -601,13 +601,13 @@ SUPPORT_SRC = $(srcdir)/support/
 SUPPORT_DIR = $(dot)/support
 
 TESTS_SUPPORT = recho$(EXEEXT) zecho$(EXEEXT) printenv$(EXEEXT) xcase$(EXEEXT)
-CREATED_SUPPORT = signames.h recho$(EXEEXT) zecho$(EXEEXT) printenv$(EXEEXT) \
+CREATED_SUPPORT = darwin-memory-report signames.h recho$(EXEEXT) zecho$(EXEEXT) printenv$(EXEEXT) \
 		  tests/recho$(EXEEXT) tests/zecho$(EXEEXT) \
 		  tests/printenv$(EXEEXT) xcase$(EXEEXT) tests/xcase$(EXEEXT) \
 		  mksignames$(EXEEXT) lsignames.h \
 		  mksyntax${EXEEXT} syntax.c $(VERSPROG) $(VERSOBJ) \
 		  buildversion.o mksignames.o signames.o buildsignames.o
-CREATED_MACOS = recho.dSYM zecho.dSYM printenv.dSYM xcase.dSYM \
+CREATED_MACOS = darwin-memory-report.dSYM recho.dSYM zecho.dSYM printenv.dSYM xcase.dSYM \
 		 bashversion.dSYM mksyntax.dSYM ${DEFDIR}/psize.aux.dSYM
 CREATED_CONFIGURE = config.h config.cache config.status config.log \
 		    stamp-h po/POTFILES config.status.lineno \
@@ -640,6 +640,11 @@ $(Program): $(OBJECTS) $(BUILTINS_DEP) $(LIBDEP) .build
 	$(CC) $(BUILTINS_LDFLAGS) $(LIBRARY_LDFLAGS) $(LDFLAGS) -o $(Program) $(OBJECTS) $(LIBS)
 	ls -l $(Program)
 	-$(SIZE) $(Program)
+
+# Optional, standalone diagnostic. Keep Foundation off the shell link line.
+darwin-memory-report: $(SUPPORT_SRC)darwin-memory-report.m
+	@case "$(OS)" in darwin*) ;; *) echo "darwin-memory-report requires a Darwin target" >&2; exit 1 ;; esac
+	$(CC) $(CPPFLAGS) $(CFLAGS) -fobjc-arc $(LDFLAGS) -o $@ "$(SUPPORT_SRC)darwin-memory-report.m" -framework Foundation
 
 .build:	$(SOURCES) config.h Makefile $(DEFDIR)/builtext.h version.h $(VERSPROG)
 	@echo

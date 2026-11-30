@@ -1,0 +1,31 @@
+Darwin memory diagnostics
+=========================
+
+On macOS, configure Bash normally, then run:
+
+    make darwin-memory-report
+
+This opt-in Objective-C executable uses proc_pid_rusage and Foundation to
+produce a JSON snapshot of a local process's resident bytes and physical
+footprint, along with the host's physical memory. It is not linked into Bash,
+built by default, or installed by make install.
+
+    ./darwin-memory-report "$$"
+
+Provide a PID explicitly when sampling a long-running builder from another
+terminal. If omitted, the tool samples its parent PID (which may not be the
+original shell if an exec optimization occurred). Values describe one process,
+not its descendants; host_memory_bytes is installed physical RAM, not free
+memory. A process exit or insufficient permission may cause a sampling error.
+
+The existing BASH_DARWIN_MALLOC_RELIEF_INTERVAL remains opt-in and unchanged.
+Compare measurements before and after using that setting; this diagnostic does
+not reclaim live shell allocations or guarantee a decrease in footprint.
+
+To run the optional native regression check:
+
+    /bin/sh /path/to/bash/tests/check-darwin-memory-report.sh ./darwin-memory-report
+
+The Objective-C code runs only in the standalone executable after exec and
+uses a scoped autorelease pool. Normal Bash builds retain their existing C
+runtime and dependencies.
