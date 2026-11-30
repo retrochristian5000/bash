@@ -475,7 +475,7 @@ pid_t
 make_child (char *command, int flags)
 {
   pid_t pid;
-  int async_p, forksleep;
+  int async_p, forksleep, fork_errno;
   sigset_t set, oset;
 
   /* Discard saved memory. */
@@ -514,14 +514,21 @@ make_child (char *command, int flags)
 	 get another chance after zombies are reaped. */
       reap_zombie_children ();
       if (forksleep > 1 && sleep (forksleep) != 0)
-        break;
+        {
+          errno = EAGAIN;
+          break;
+        }
 #else
       if (sleep (forksleep) != 0)
-	break;
+	{
+	  errno = EAGAIN;
+	  break;
+	}
 #endif /* HAVE_WAITPID */
       forksleep <<= 1;
     }
 
+  fork_errno = errno;
   if (pid != 0)
     if (interactive_shell)
       {
@@ -531,6 +538,7 @@ make_child (char *command, int flags)
 
   if (pid < 0)
     {
+      errno = fork_errno;
       sys_error ("fork");
       last_command_exit_value = EX_NOEXEC;
       throw_to_top_level ();

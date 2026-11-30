@@ -2264,7 +2264,7 @@ list_all_jobs (int format)
 pid_t
 make_child (char *command, int flags)
 {
-  int async_p;
+  int async_p, fork_errno;
   unsigned int forksleep;
   sigset_t set, oset, oset_copy;
   pid_t pid;
@@ -2314,20 +2314,29 @@ make_child (char *command, int flags)
       sys_error ("fork: retry");
 
       if (sleep (forksleep) != 0)
-	break;
+	{
+	  errno = EAGAIN;
+	  break;
+	}
       forksleep <<= 1;
 
       if (interrupt_state)
-	break;
-      sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
+	{
+	  errno = EAGAIN;
+	  break;
+	}
+      /* Preserve signals blocked by the caller when retrying fork. */
+      sigprocmask (SIG_BLOCK, &set, (sigset_t *)NULL);
     }
 
+  fork_errno = errno;
   if (pid != 0)
     if (interactive_shell)
       set_signal_handler (SIGTERM, oterm);
 
   if (pid < 0)
     {
+      errno = fork_errno;
       sys_error ("fork");
 
       /* Kill all of the processes in the current pipeline. */
