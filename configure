@@ -14004,7 +14004,7 @@ eval ac_res=\$$gt_func_gnugettext_libc
 printf "%s\n" "$ac_res" >&6; }
 
         if test "$with_external_gettext" = yes ||
-           { eval "gt_val=\$gt_func_gnugettext_libc"; test "$gt_val" != "yes"; }; then
+           { eval "gt_val=\$$gt_func_gnugettext_libc"; test "$gt_val" != "yes"; }; then
 
 
 
@@ -14597,14 +14597,14 @@ printf "%s\n" "$ac_res" >&6; }
         fi
 
                                         if test "$with_external_gettext" = yes; then
-          eval "gt_val=\$gt_func_gnugettext_libintl"
+          eval "gt_val=\$$gt_func_gnugettext_libintl"
           if test "$gt_val" != yes || test -z "$LIBINTL"; then
             as_fn_error $? "requested external GNU libintl is not usable; install gettext and check --with-libintl-prefix" "$LINENO" 5
           fi
         fi
 
         if { test "$with_external_gettext" != yes &&
-             { eval "gt_val=\$gt_func_gnugettext_libc"; test "$gt_val" = "yes"; }; } \
+             { eval "gt_val=\$$gt_func_gnugettext_libc"; test "$gt_val" = "yes"; }; } \
            || { { eval "gt_val=\$$gt_func_gnugettext_libintl"; test "$gt_val" = "yes"; } \
                 && test "$PACKAGE" != gettext-runtime \
                 && test "$PACKAGE" != gettext-tools; }; then

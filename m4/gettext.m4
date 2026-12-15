@@ -189,7 +189,7 @@ return * gettext ("")$gt_expression_test_code + __GNU_GETTEXT_SYMBOL_EXPRESSION
             [eval "$gt_func_gnugettext_libc=no"])])
 
         if test "$with_external_gettext" = yes ||
-           { eval "gt_val=\$gt_func_gnugettext_libc"; test "$gt_val" != "yes"; }; then
+           { eval "gt_val=\$$gt_func_gnugettext_libc"; test "$gt_val" != "yes"; }; then
           dnl Sometimes libintl requires libiconv, so first search for libiconv.
           m4_if(gt_included_intl, yes, , [
             AM_ICONV_LINK
@@ -270,14 +270,14 @@ return * gettext ("")$gt_expression_test_code + __GNU_GETTEXT_SYMBOL_EXPRESSION
         dnl gettext is already preinstalled in libintl, we update this
         dnl libintl.  (Cf. the install rule in intl/Makefile.in.)
         if test "$with_external_gettext" = yes; then
-          eval "gt_val=\$gt_func_gnugettext_libintl"
+          eval "gt_val=\$$gt_func_gnugettext_libintl"
           if test "$gt_val" != yes || test -z "$LIBINTL"; then
             AC_MSG_ERROR([requested external GNU libintl is not usable; install gettext and check --with-libintl-prefix])
           fi
         fi
 
         if { test "$with_external_gettext" != yes &&
-             { eval "gt_val=\$gt_func_gnugettext_libc"; test "$gt_val" = "yes"; }; } \
+             { eval "gt_val=\$$gt_func_gnugettext_libc"; test "$gt_val" = "yes"; }; } \
            || { { eval "gt_val=\$$gt_func_gnugettext_libintl"; test "$gt_val" = "yes"; } \
                 && test "$PACKAGE" != gettext-runtime \
                 && test "$PACKAGE" != gettext-tools; }; then
