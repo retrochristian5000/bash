@@ -787,7 +787,6 @@ pagealign (void)
       pagesz = 0;
       return -1;
     }
-  memtop = curbrk;
   sbrk_needed = pagesz - ((long)curbrk & (pagesz - 1));	/* sbrk(0) % pagesz */
   if (sbrk_needed < 0)
     sbrk_needed += pagesz;
@@ -831,6 +830,8 @@ pagealign (void)
 	  CHAIN(mp) = 0;
 	}
     }
+  else
+    memtop = curbrk;
 
   /* compute which bin corresponds to the page size. */
   for (nunits = 7; nunits < NBUCKETS; nunits++)
