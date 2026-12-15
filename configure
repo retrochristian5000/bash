@@ -900,6 +900,7 @@ enable_threads
 with_gnu_ld
 enable_rpath
 with_libiconv_prefix
+with_external_gettext
 with_included_gettext
 with_libintl_prefix
 enable_year2038
@@ -1642,6 +1643,8 @@ Optional Packages:
   --with-gnu-ld           assume the C compiler uses GNU ld [default=no]
   --with-libiconv-prefix[=DIR]  search for libiconv in DIR/include and DIR/lib
   --without-libiconv-prefix     don't search for libiconv in includedir and libdir
+  --with-external-gettext require an installed GNU libintl instead of libc or
+                          bundled gettext
   --with-included-gettext use the GNU gettext library included here
   --with-libintl-prefix[=DIR]  search for libintl in DIR/include and DIR/lib
   --without-libintl-prefix     don't search for libintl in includedir and libdir
@@ -13897,6 +13900,26 @@ printf "%s\n" "#define HAVE_CFLOCALECOPYPREFERREDLANGUAGES 1" >>confdefs.h
   gt_func_gnugettext_libc="gt_cv_func_gnugettext${gt_api_version}_libc"
   gt_func_gnugettext_libintl="gt_cv_func_gnugettext${gt_api_version}_libintl"
 
+# Check whether --with-external-gettext was given.
+if test ${with_external_gettext+y}
+then :
+  withval=$with_external_gettext;
+else case e in #(
+  e) with_external_gettext=no ;;
+esac
+fi
+
+  # Require external libintl only when explicitly requested.
+  case "$with_external_gettext" in
+    yes)
+      if test "$USE_NLS" != yes || test "$with_included_gettext" = yes; then
+        as_fn_error $? "--with-external-gettext requires NLS and conflicts with --with-included-gettext" "$LINENO" 5
+      fi
+      ;;
+    no) ;;
+    *) as_fn_error $? "--with-external-gettext accepts only yes or no" "$LINENO" 5 ;;
+  esac
+
     if test "$USE_NLS" = "yes"; then
     gt_use_preinstalled_gnugettext=no
 
@@ -13980,7 +14003,8 @@ eval ac_res=\$$gt_func_gnugettext_libc
 	       { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_res" >&5
 printf "%s\n" "$ac_res" >&6; }
 
-        if { eval "gt_val=\$$gt_func_gnugettext_libc"; test "$gt_val" != "yes"; }; then
+        if test "$with_external_gettext" = yes ||
+           { eval "gt_val=\$gt_func_gnugettext_libc"; test "$gt_val" != "yes"; }; then
 
 
 
@@ -14473,6 +14497,9 @@ fi
 
 
 
+          if test "$with_external_gettext" = yes; then
+            unset "$gt_func_gnugettext_libintl"
+          fi
           { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for GNU gettext in libintl" >&5
 printf %s "checking for GNU gettext in libintl... " >&6; }
 if eval test \${$gt_func_gnugettext_libintl+y}
@@ -14569,7 +14596,15 @@ eval ac_res=\$$gt_func_gnugettext_libintl
 printf "%s\n" "$ac_res" >&6; }
         fi
 
-                                        if { eval "gt_val=\$$gt_func_gnugettext_libc"; test "$gt_val" = "yes"; } \
+                                        if test "$with_external_gettext" = yes; then
+          eval "gt_val=\$gt_func_gnugettext_libintl"
+          if test "$gt_val" != yes || test -z "$LIBINTL"; then
+            as_fn_error $? "requested external GNU libintl is not usable; install gettext and check --with-libintl-prefix" "$LINENO" 5
+          fi
+        fi
+
+        if { test "$with_external_gettext" != yes &&
+             { eval "gt_val=\$gt_func_gnugettext_libc"; test "$gt_val" = "yes"; }; } \
            || { { eval "gt_val=\$$gt_func_gnugettext_libintl"; test "$gt_val" = "yes"; } \
                 && test "$PACKAGE" != gettext-runtime \
                 && test "$PACKAGE" != gettext-tools; }; then
