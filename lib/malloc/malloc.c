@@ -84,6 +84,7 @@
 #  include <strings.h>
 #endif
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 
 #if !defined (botch)
@@ -587,21 +588,33 @@ _malloc_unblock_signals (sigset_t *setp, sigset_t *osetp)
 /* Return some memory to the system by reducing the break.  This is only
    called with NU > pagebucket, so we're always assured of giving back
    more than one page of memory. NU is the size index we're discarding */ 
-static void
+static int
 lesscore (int nu)
 {
   long siz;
+  sigset_t set, oset;
+  int released;
 
   siz = binsize (nu);
-  /* Should check for errors here, I guess. */
-  sbrk (-siz);
-  memtop -= siz;
+  if (siz <= 0)
+    return 0;
 
+  /* Do not shrink memory obtained by someone else. Keep the free block
+     available to the allocator if the break cannot be reduced. */
+  _malloc_block_signals (&set, &oset);
+  released = 0;
+  if (sbrk (0) == memtop && sbrk (-siz) != (void *)-1)
+    {
+      memtop -= siz;
+      released = 1;
 #ifdef MALLOC_STATS
-  _mstats.nsbrk++;
-  _mstats.tsbrk -= siz;
-  _mstats.nlesscore[nu]++;
+      _mstats.nsbrk++;
+      _mstats.tsbrk -= siz;
+      _mstats.nlesscore[nu]++;
 #endif
+    }
+  _malloc_unblock_signals (&set, &oset);
+  return released;
 }
 #endif /* USE_LESSCORE */
 
@@ -675,7 +688,14 @@ morecore (int nu)
       if (sbrk_amt == 0)
 	sbrk_amt = siz;
       else
-	sbrk_amt = siz + pagesz - sbrk_amt;
+	{
+	  if (siz > LONG_MAX - (pagesz - sbrk_amt))
+	    {
+	      errno = ENOMEM;
+	      goto morecore_done;
+	    }
+	  sbrk_amt = siz + (pagesz - sbrk_amt);
+	}
       nblks = 1;
     }
 
@@ -698,24 +718,28 @@ morecore (int nu)
 #endif
 	
 
+  mp = (union mhead *) sbrk (sbrk_amt);
+
+  /* Totally out of memory. */
+  if ((void *)mp == (void *)-1)
+    goto morecore_done;
+
+  memtop = (char *)mp + sbrk_amt;
 #ifdef MALLOC_STATS
   _mstats.nsbrk++;
   _mstats.tsbrk += sbrk_amt;
 #endif
-
-  mp = (union mhead *) sbrk (sbrk_amt);
-
-  /* Totally out of memory. */
-  if ((long)mp == -1)
-    goto morecore_done;
-
-  memtop += sbrk_amt;
 
   /* shouldn't happen, but just in case -- require 8- or 16-byte alignment */
   if ((long)mp & MALIGN_MASK)
     {
       mp = (union mhead *) (((long)mp + MALIGN_MASK) & ~MALIGN_MASK);
       nblks--;
+    }
+  if (nblks <= 0)
+    {
+      errno = ENOMEM;
+      goto morecore_done;
     }
 
   /* save new header and link the nblks blocks together */
@@ -757,7 +781,13 @@ pagealign (void)
      Some of this partial page will be wasted space, but we'll use as
      much as we can.  Once we figure out how much to advance the break
      pointer, go ahead and do it. */
-  memtop = curbrk = sbrk (0);
+  curbrk = sbrk (0);
+  if (curbrk == (void *)-1)
+    {
+      pagesz = 0;
+      return -1;
+    }
+  memtop = curbrk;
   sbrk_needed = pagesz - ((long)curbrk & (pagesz - 1));	/* sbrk(0) % pagesz */
   if (sbrk_needed < 0)
     sbrk_needed += pagesz;
@@ -765,14 +795,17 @@ pagealign (void)
   /* Now allocate the wasted space. */
   if (sbrk_needed)
     {
+      curbrk = sbrk (sbrk_needed);
+      if (curbrk == (void *)-1)
+	{
+	  pagesz = 0;
+	  return -1;
+	}
+      memtop = curbrk + sbrk_needed;
 #ifdef MALLOC_STATS
       _mstats.nsbrk++;
       _mstats.tsbrk += sbrk_needed;
 #endif
-      curbrk = sbrk (sbrk_needed);
-      if ((long)curbrk == -1)
-	return -1;
-      memtop += sbrk_needed;
 
       /* Take the memory which would otherwise be wasted and populate the most
 	 popular bin (3 == 64 bytes) with it.  Add whatever we need to curbrk
@@ -1029,12 +1062,13 @@ internal_free (PTR_T mem, const char *file, int line, int flags)
 	 there's already a block on the free list. */
       if ((nunits >= LESSCORE_FRC) || busy[nunits] || nextf[nunits] != 0)
 	{
-	  int o;
+	  int o, released;
 	  o = errno;
-	  lesscore (nunits);
+	  released = lesscore (nunits);
 	  errno = o;
-	  /* keeps the tracing and registering code in one place */
-	  goto free_return;
+	  /* On failure, continue to the normal free-list path. */
+	  if (released)
+	    goto free_return;
 	}
     }
 #endif /* USE_LESSCORE */
