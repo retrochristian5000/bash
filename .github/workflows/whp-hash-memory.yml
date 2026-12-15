@@ -10,6 +10,7 @@ on:
       - 'tests/whp-subst-buffer.py'
       - 'lib/malloc/malloc.c'
       - 'tests/whp-malloc-overflow.py'
+      - 'tests/whp-sbrk-failure.py'
       - '.github/workflows/whp-hash-memory.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'tests/whp-subst-buffer.py'
       - 'lib/malloc/malloc.c'
       - 'tests/whp-malloc-overflow.py'
+      - 'tests/whp-sbrk-failure.py'
       - '.github/workflows/whp-hash-memory.yml'
   workflow_dispatch:
 
@@ -56,3 +58,11 @@ jobs:
         env:
           CC: gcc
         run: python3 tests/whp-malloc-overflow.py
+      - name: Verify sbrk failure recovery under Clang UBSan
+        env:
+          CC: clang
+        run: python3 tests/whp-sbrk-failure.py
+      - name: Verify sbrk failure recovery under GCC UBSan
+        env:
+          CC: gcc
+        run: python3 tests/whp-sbrk-failure.py
