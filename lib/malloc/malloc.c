@@ -808,6 +808,18 @@ pagealign (void)
   return 0;
 }
 
+/* Reject oversized requests before adding overhead or narrowing the size. */
+static int
+malloc_request_valid (size_t n)
+{
+  if (n > MAXALLOC_SIZE - MOVERHEAD - MSLOP - MALIGN_MASK)
+    {
+      errno = ENOMEM;
+      return 0;
+    }
+  return 1;
+}
+
 /* allocate a block of memory */    
 static PTR_T
 internal_malloc (size_t n, const char *file, int line, int flags)
@@ -817,6 +829,9 @@ internal_malloc (size_t n, const char *file, int line, int flags)
   register char *m, *z;
   MALLOC_SIZE_T nbytes;
   mguard_t mg;
+
+  if (malloc_request_valid (n) == 0)
+    return ((PTR_T)NULL);
 
   /* Get the system page size and align break pointer so future sbrks will
      be page-aligned.  The page size must be at least 1K -- anything
@@ -829,10 +844,6 @@ internal_malloc (size_t n, const char *file, int line, int flags)
      multiple of 8, then figure out which nextf[] area to use.  Try to
      be smart about where to start searching -- if the number of bytes
      needed is greater than the page size, we can start at pagebucket. */
-#if SIZEOF_SIZE_T == 8
-  if (ALLOCATED_BYTES(n) > MAXALLOC_SIZE)
-    return ((PTR_T) NULL);
-#endif
   nbytes = ALLOCATED_BYTES(n);
   nunits = (nbytes <= (pagesz >> 1)) ? STARTBUCK : pagebucket;
   for ( ; nunits < NBUCKETS; nunits++)
@@ -1195,10 +1206,8 @@ internal_realloc (PTR_T mem, size_t n, const char *file, int line, int flags)
   if (n == p->mh_nbytes)
     return mem;
 
-#if SIZEOF_SIZE_T == 8
-  if (ALLOCATED_BYTES(n) > MAXALLOC_SIZE)
-    return ((PTR_T) NULL);
-#endif
+  if (malloc_request_valid (n) == 0)
+    return ((PTR_T)NULL);
   /* See if desired size rounds to same power of 2 as actual size. */
   nbytes = ALLOCATED_BYTES(n);
 
@@ -1278,6 +1287,16 @@ internal_memalign (size_t alignment, size_t size, const char *file, int line, in
   register char *aligned;
   register union mhead *p;
 
+  if (alignment == 0 || powerof2 (alignment) == 0)
+    {
+      errno = EINVAL;
+      return 0;
+    }
+  if (size > (size_t)-1 - alignment)
+    {
+      errno = ENOMEM;
+      return 0;
+    }
   ptr = internal_malloc (size + alignment, file, line, MALLOC_INTERNAL);
 
   if (ptr == 0)
@@ -1360,6 +1379,11 @@ internal_calloc (size_t n, size_t s, const char *file, int line, int flags)
   size_t total;
   PTR_T result;
 
+  if (s && n > (size_t)-1 / s)
+    {
+      errno = ENOMEM;
+      return 0;
+    }
   total = n * s;
   result = internal_malloc (total, file, line, flags|MALLOC_INTERNAL);
   if (result)

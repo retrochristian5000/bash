@@ -8,6 +8,8 @@ on:
       - 'subst.c'
       - 'tests/whp-hash-overflow.py'
       - 'tests/whp-subst-buffer.py'
+      - 'lib/malloc/malloc.c'
+      - 'tests/whp-malloc-overflow.py'
       - '.github/workflows/whp-hash-memory.yml'
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - 'subst.c'
       - 'tests/whp-hash-overflow.py'
       - 'tests/whp-subst-buffer.py'
+      - 'lib/malloc/malloc.c'
+      - 'tests/whp-malloc-overflow.py'
       - '.github/workflows/whp-hash-memory.yml'
   workflow_dispatch:
 
@@ -44,3 +48,11 @@ jobs:
         env:
           CC: gcc
         run: python3 tests/whp-subst-buffer.py
+      - name: Verify bundled malloc size guards under Clang UBSan
+        env:
+          CC: clang
+        run: python3 tests/whp-malloc-overflow.py
+      - name: Verify bundled malloc size guards under GCC UBSan
+        env:
+          CC: gcc
+        run: python3 tests/whp-malloc-overflow.py
