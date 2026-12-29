@@ -138,15 +138,22 @@ file_status (const char *name)
 
   r = FS_EXISTS;
 
-#if defined (HAVE_EACCESS)
-  /* Use eaccess(2) if we have it to take things like ACLs and other
-     file access mechanisms into account.  eaccess uses the effective
-     user and group IDs, not the real ones.  We could use sh_eaccess,
-     but we don't want any special treatment for /dev/fd. */
-  if (exec_name_should_ignore (name) == 0 && eaccess (name, X_OK) == 0)
+#if defined (HAVE_EACCESS) || \
+    (defined (HAVE_FACCESSAT) && defined (AT_EACCESS) && defined (AT_FDCWD))
+  /* Use the kernel's effective-ID access check so ACLs and other access
+     mechanisms are taken into account. Darwin provides faccessat with
+     AT_EACCESS even though it lacks eaccess. Do not use sh_eaccess here:
+     command lookup must not emulate /dev/fd. */
+#  if defined (HAVE_EACCESS)
+#    define COMMAND_ACCESS(name, mode) eaccess (name, mode)
+#  else
+#    define COMMAND_ACCESS(name, mode) faccessat (AT_FDCWD, name, mode, AT_EACCESS)
+#  endif
+  if (exec_name_should_ignore (name) == 0 && COMMAND_ACCESS (name, X_OK) == 0)
     r |= FS_EXECABLE;
-  if (eaccess (name, R_OK) == 0)
+  if (COMMAND_ACCESS (name, R_OK) == 0)
     r |= FS_READABLE;
+#  undef COMMAND_ACCESS
 
   return r;
 #elif defined (AFS)
@@ -159,7 +166,7 @@ file_status (const char *name)
     r |= FS_READABLE;
 
   return r;
-#else /* !HAVE_EACCESS && !AFS */
+#else /* no effective-ID access API and !AFS */
 
   /* Find out if the file is actually executable.  By definition, the
      only other criteria is that the file has an execute bit set that

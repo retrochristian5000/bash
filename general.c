@@ -741,13 +741,28 @@ check_binary_file (const char *sample, int sample_len)
   register int i;
   int nline;
   unsigned char c;
+  /* Mach-O thin and universal headers, in both byte orders. A truncated
+     binary might not contain a NUL, so recognize the magic independently
+     of the host OS (as with ELF). */
+  static const unsigned char mach_magic[][4] = {
+    { 0xfe, 0xed, 0xfa, 0xce }, { 0xce, 0xfa, 0xed, 0xfe },
+    { 0xfe, 0xed, 0xfa, 0xcf }, { 0xcf, 0xfa, 0xed, 0xfe },
+    { 0xca, 0xfe, 0xba, 0xbe }, { 0xbe, 0xba, 0xfe, 0xca },
+    { 0xca, 0xfe, 0xba, 0xbf }, { 0xbf, 0xba, 0xfe, 0xca }
+  };
 
-  if (sample_len >= 4 && sample[0] == 0x7f && sample[1] == 'E' && sample[2] == 'L' && sample[3] == 'F')
-    return 1;
+  if (sample_len >= 4)
+    {
+      if (sample[0] == 0x7f && sample[1] == 'E' && sample[2] == 'L' && sample[3] == 'F')
+        return 1;
+      for (i = 0; i < (int)(sizeof (mach_magic) / sizeof (mach_magic[0])); i++)
+        if (memcmp (sample, mach_magic[i], sizeof (mach_magic[i])) == 0)
+          return 1;
+    }
 
   /* Generally we check the first line for NULs. If the first line looks like
      a `#!' interpreter specifier, we look for NULs in the first two lines. */
-  nline = (sample[0] == '#' && sample[1] == '!') ? 2 : 1;
+  nline = (sample_len >= 2 && sample[0] == '#' && sample[1] == '!') ? 2 : 1;
 
   for (i = 0; i < sample_len; i++)
     {

@@ -6164,8 +6164,8 @@ shell_execve (char *command, char **args, char **env)
 	     run it for some reason.  See why. */
 #if defined (HAVE_HASH_BANG_EXEC)
 	  READ_SAMPLE_BUF (command, sample, sample_len);
-	  if (sample_len > 0)
-	    sample[sample_len - 1] = '\0';
+	  /* getinterp is length-bounded; do not discard the final byte when
+	     the shebang has no terminating newline. */
 	  if (sample_len > 2 && sample[0] == '#' && sample[1] == '!')
 	    {
 	      char *interp;
