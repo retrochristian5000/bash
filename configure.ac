@@ -453,6 +453,41 @@ dnl test for Unix variants
 AC_USE_SYSTEM_EXTENSIONS
 AC_SYS_LARGEFILE
 
+dnl An explicit arm64e host is an ABI contract, not just a CPU label.
+dnl The final Bash link does not carry CFLAGS/CPPFLAGS, so probe the actual
+dnl object-only link separately instead of trusting AC_PROG_CC's combined flags.
+case "$host_cpu-$host_vendor-$host_os" in
+  arm64e-apple-darwin* | arm64e-apple-macos*)
+    AC_MSG_CHECKING([whether the compiler emits arm64e Mach-O objects])
+    whp_arm64e_object=no
+    whp_arm64e_link=no
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if !defined __APPLE__ || !defined __MACH__ || !defined __arm64e__
+# error the compiler does not select Apple arm64e
+#endif
+    ]], [[]])], [
+      if "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-arm64e-macho.sh" conftest.$ac_objext object; then
+        whp_arm64e_object=yes
+        if (eval "$CC $LDFLAGS -o conftest$ac_exeext conftest.$ac_objext $LIBS") >&AS_MESSAGE_LOG_FD 2>&1 &&
+           "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-arm64e-macho.sh" conftest$ac_exeext executable; then
+          whp_arm64e_link=yes
+        fi
+        rm -f conftest$ac_exeext
+      fi
+    ])
+    AC_MSG_RESULT([$whp_arm64e_object])
+    if test "$whp_arm64e_object" != yes; then
+      AC_MSG_ERROR([arm64e host requires an Apple arm64e compiler; check CC and CFLAGS])
+    fi
+    AC_MSG_CHECKING([whether the object-only linker preserves the arm64e ABI])
+    AC_MSG_RESULT([$whp_arm64e_link])
+    if test "$whp_arm64e_link" != yes; then
+      AC_MSG_ERROR([arm64e link did not produce an arm64e Mach-O executable; put the target selection in CC or LDFLAGS too])
+    fi
+    ;;
+esac
+
+
 dnl BEGIN changes for cross-building (currently cygwin, minGW, and
 dnl (obsolete) BeOS)
 
@@ -546,10 +581,10 @@ if test "X$cross_compiling" = "Xno"; then
 	fi
 	# CFLAGS set above to default value if not passed in environment
 	if test -n "$want_auto_cflags" ; then
-		CFLAGS_FOR_BUILD="${CFLAGS}"
+		CFLAGS_FOR_BUILD=${CFLAGS_FOR_BUILD-"${CFLAGS}"}
 	else
 		# passed in environment
-		CFLAGS_FOR_BUILD=${CFLAGS-'$(CFLAGS)'}
+		CFLAGS_FOR_BUILD=${CFLAGS_FOR_BUILD-'$(CFLAGS)'}
 	fi
 	LIBS_FOR_BUILD=${LIBS_FOR_BUILD-'$(LIBS)'}
 else

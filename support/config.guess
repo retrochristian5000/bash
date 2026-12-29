@@ -1454,6 +1454,9 @@ EOF
     *:Rhapsody:*:*)
 	GUESS=$UNAME_MACHINE-apple-rhapsody$UNAME_RELEASE
 	;;
+    arm64e:Darwin:*:*)
+	GUESS=arm64e-apple-darwin$UNAME_RELEASE
+	;;
     arm64:Darwin:*:*)
 	GUESS=aarch64-apple-darwin$UNAME_RELEASE
 	;;

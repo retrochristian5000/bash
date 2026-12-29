@@ -1,0 +1,74 @@
+name: WHP Bash ARM64e ABI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'configure'
+      - 'configure.ac'
+      - 'support/config.guess'
+      - 'support/whp-arm64e-macho.sh'
+      - 'tests/whp-arm64e-abi.py'
+      - '.github/workflows/whp-arm64e-abi.yml'
+  pull_request:
+    paths:
+      - 'configure'
+      - 'configure.ac'
+      - 'support/config.guess'
+      - 'support/whp-arm64e-macho.sh'
+      - 'tests/whp-arm64e-abi.py'
+      - '.github/workflows/whp-arm64e-abi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  abi:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Verify Mach-O subtype and reject a wrong compiler
+        run: python3 tests/whp-arm64e-abi.py
+      - name: Build ordinary Linux Bash and exercise POSIX behavior
+        if: runner.os == 'Linux'
+        run: |
+          mkdir build
+          cd build
+          ../configure --disable-nls --without-bash-malloc
+          make -j4 bash
+          sh ../tests/whp-posix-fd.sh "$PWD/bash"
+      - name: Reject an ARM64e compile with a plain ARM64 linker
+        if: runner.os == 'macOS'
+        run: |
+          mkdir wrong-link
+          cd wrong-link
+          target="arm64e-apple-darwin$(uname -r)"
+          version="$(sw_vers -productVersion)"
+          if CC=clang CFLAGS="-target arm64e-apple-macos$version" \
+              LDFLAGS="-target arm64-apple-macos$version" \
+              ../configure --build="$target" --host="$target" --disable-nls \
+                --without-bash-malloc >configure.out 2>&1; then
+            cat configure.out
+            exit 1
+          fi
+          cat configure.out
+          grep -F 'arm64e link did not produce an arm64e Mach-O executable' configure.out
+      - name: Build and exercise actual ARM64e Bash
+        if: runner.os == 'macOS'
+        run: |
+          mkdir build
+          cd build
+          target="arm64e-apple-darwin$(uname -r)"
+          CC=clang CFLAGS="-arch arm64e" LDFLAGS="-arch arm64e" \
+            ../configure --build="$target" --host="$target" --disable-nls \
+              --without-bash-malloc
+          make -j4 bash
+          sh ../support/whp-arm64e-macho.sh bash executable
+          ./bash -c 'case "$MACHTYPE" in arm64e-apple-darwin*) ;; *) exit 1;; esac; f() { printf "%s\n" "$(echo arm64e)"; }; f | grep -x arm64e'
+          sh ../tests/whp-posix-fd.sh "$PWD/bash"

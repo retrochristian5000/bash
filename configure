@@ -5348,6 +5348,58 @@ fi
 fi
 
 
+case "$host_cpu-$host_vendor-$host_os" in
+  arm64e-apple-darwin* | arm64e-apple-macos*)
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the compiler emits arm64e Mach-O objects" >&5
+printf %s "checking whether the compiler emits arm64e Mach-O objects... " >&6; }
+    whp_arm64e_object=no
+    whp_arm64e_link=no
+    cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+#if !defined __APPLE__ || !defined __MACH__ || !defined __arm64e__
+# error the compiler does not select Apple arm64e
+#endif
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+
+      if "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-arm64e-macho.sh" conftest.$ac_objext object; then
+        whp_arm64e_object=yes
+        if (eval "$CC $LDFLAGS -o conftest$ac_exeext conftest.$ac_objext $LIBS") >&5 2>&1 &&
+           "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-arm64e-macho.sh" conftest$ac_exeext executable; then
+          whp_arm64e_link=yes
+        fi
+        rm -f conftest$ac_exeext
+      fi
+
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $whp_arm64e_object" >&5
+printf "%s\n" "$whp_arm64e_object" >&6; }
+    if test "$whp_arm64e_object" != yes; then
+      as_fn_error $? "arm64e host requires an Apple arm64e compiler; check CC and CFLAGS" "$LINENO" 5
+    fi
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the object-only linker preserves the arm64e ABI" >&5
+printf %s "checking whether the object-only linker preserves the arm64e ABI... " >&6; }
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $whp_arm64e_link" >&5
+printf "%s\n" "$whp_arm64e_link" >&6; }
+    if test "$whp_arm64e_link" != yes; then
+      as_fn_error $? "arm64e link did not produce an arm64e Mach-O executable; put the target selection in CC or LDFLAGS too" "$LINENO" 5
+    fi
+    ;;
+esac
+
+
+
 SIGNAMES_O=
 SIGNAMES_H=lsignames.h
 
@@ -5429,10 +5481,10 @@ if test "X$cross_compiling" = "Xno"; then
 	fi
 	# CFLAGS set above to default value if not passed in environment
 	if test -n "$want_auto_cflags" ; then
-		CFLAGS_FOR_BUILD="${CFLAGS}"
+		CFLAGS_FOR_BUILD=${CFLAGS_FOR_BUILD-"${CFLAGS}"}
 	else
 		# passed in environment
-		CFLAGS_FOR_BUILD=${CFLAGS-'$(CFLAGS)'}
+		CFLAGS_FOR_BUILD=${CFLAGS_FOR_BUILD-'$(CFLAGS)'}
 	fi
 	LIBS_FOR_BUILD=${LIBS_FOR_BUILD-'$(LIBS)'}
 else

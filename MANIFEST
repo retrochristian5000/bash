@@ -707,6 +707,7 @@ doc/bash.html		f
 doc/bashref.html	f
 doc/article.pdf	f
 doc/bash.pdf	f
+doc/whp-arm64e.md	f
 doc/bashref.pdf	f
 doc/builtins.pdf	f
 doc/rbash.pdf	f
@@ -721,6 +722,7 @@ support/bashversion.c	f
 support/config.guess	f
 support/config.rpath	f	755
 support/config.sub	f
+support/whp-arm64e-macho.sh	f
 support/printenv.sh	f	755
 support/printenv.c	f
 support/bash.xbm	f
