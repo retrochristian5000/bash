@@ -23,10 +23,10 @@ AC_PREREQ([2.50])
 AC_DEFUN([AM_NLS],
 [
   AC_MSG_CHECKING([whether NLS is requested])
-  dnl Default is enabled NLS
+  dnl WHP default is untranslated diagnostics; NLS remains opt-in.
   AC_ARG_ENABLE([nls],
-    [  --disable-nls           do not use Native Language Support],
-    USE_NLS=$enableval, USE_NLS=yes)
+    [  --enable-nls            use Native Language Support (default: no)],
+    USE_NLS=$enableval, USE_NLS=no)
   AC_MSG_RESULT([$USE_NLS])
   AC_SUBST([USE_NLS])
 ])

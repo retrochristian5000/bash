@@ -1,7 +1,9 @@
 # Optional external GNU gettext
 
 Bash includes GNU gettext 0.21.1's libintl as a fallback in lib/intl.
-Automatic selection and --disable-nls remain unchanged.
+NLS is opt-in by default in the WHP fork. Use `--enable-nls` to enable
+message catalogs and automatic provider selection; `--disable-nls` remains
+supported.
 
 To use a separately built gettext fork, install its runtime library and headers
 in a dedicated prefix, then configure Bash in a fresh build directory:

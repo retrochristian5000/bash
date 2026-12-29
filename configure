@@ -1622,7 +1622,7 @@ Optional Features:
   --enable-profiling      allow profiling with gprof
   --enable-static-link    link bash statically, for use as a root shell
   --disable-largefile     omit support for large files
-  --disable-nls           do not use Native Language Support
+  --enable-nls            use Native Language Support (default: no)
   --enable-threads={isoc|posix|isoc+posix|windows}
                           specify multithreading API
   --disable-threads       build without multithread safety
@@ -7782,7 +7782,7 @@ if test ${enable_nls+y}
 then :
   enableval=$enable_nls; USE_NLS=$enableval
 else case e in #(
-  e) USE_NLS=yes ;;
+  e) USE_NLS=no ;;
 esac
 fi
 
