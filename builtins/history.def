@@ -106,10 +106,6 @@ static int expand_and_print_history (WORD_LIST *);
 #define CFLAG	0x40
 #define DFLAG	0x80
 
-#ifndef TIMELEN_MAX
-#  define TIMELEN_MAX 128
-#endif
-
 int
 history_builtin (WORD_LIST *list)
 {
@@ -350,20 +346,20 @@ history_builtin (WORD_LIST *list)
 static char *
 histtime (HIST_ENTRY *hlist, const char *histtimefmt)
 {
-  static char timestr[TIMELEN_MAX];
+  char timestr[128];
   time_t t;
   struct tm *tm;
 
   t = history_get_time (hlist);
   tm = t ? localtime (&t) : 0;
   if (t && tm)
-    strftime (timestr, sizeof (timestr), histtimefmt, tm);
+    return sh_format_time (histtimefmt, tm);
   else if (hlist->timestamp && hlist->timestamp[0])
     snprintf (timestr, sizeof (timestr), _("%s: invalid timestamp"),
 	(hlist->timestamp[0] == '#') ? hlist->timestamp + 1: hlist->timestamp);
   else
     strcpy (timestr, "??");
-  return timestr;
+  return savestring (timestr);
 }
 
 static int
@@ -404,10 +400,16 @@ display_history (WORD_LIST *list)
 	  QUIT;
 
 	  timestr = (histtimefmt && *histtimefmt) ? histtime (hlist[i], histtimefmt) : (char *)NULL;
+	  if (histtimefmt && *histtimefmt && timestr == 0)
+	    {
+	      builtin_error (_("time format output too large or invalid"));
+	      return EXECUTION_FAILURE;
+	    }
 	  printf ("%5d%c %s%s\n", i + history_base,
 		  histdata(i) ? '*' : ' ',
 		  ((timestr && *timestr) ? timestr : ""),
 		  histline(i));
+	  FREE (timestr);
 	  i++;
 	}
     }

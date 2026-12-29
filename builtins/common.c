@@ -39,7 +39,11 @@
 #include "../bashansi.h"
 #include "../bashintl.h"
 
+#include "posixtime.h"
+#include "typemax.h"
+
 #define NEED_FPURGE_DECL
+#define NEED_STRFTIME_DECL
 
 #include "../shell.h"
 #include "maxpath.h"
@@ -68,6 +72,48 @@ extern const char * const bash_getcwd_errstr;
 /* Used by some builtins and the mainline code. */
 sh_builtin_func_t *last_shell_builtin = (sh_builtin_func_t *)NULL;
 sh_builtin_func_t *this_shell_builtin = (sh_builtin_func_t *)NULL;
+
+/* strftime returns zero for both an empty result and insufficient space.
+   Add a literal prefix to distinguish them, and grow on demand.  Bound
+   retries for formats that the host strftime cannot represent.  The
+   budget scales with the format, with room for large locale expansions,
+   and never exceeds the int-sized output count used by printf. */
+char *
+sh_format_time (const char *format, const struct tm *tm)
+{
+  char *prefixed, *buf;
+  size_t len, size, max_size, n;
+
+  len = strlen (format);
+  if (len > (size_t)INT_MAX - 2)
+    return NULL;
+  max_size = len > ((size_t)INT_MAX - 2) / 256 ?
+             (size_t)INT_MAX : len * 256 + 2;
+  if (max_size < 1024 * 1024)
+    max_size = 1024 * 1024;
+  prefixed = xmalloc (len + 2);
+  prefixed[0] = ' ';
+  memcpy (prefixed + 1, format, len + 1);
+  size = len + 2 > 128 ? len + 2 : 128;
+  buf = xmalloc (size);
+  for (;;)
+    {
+      n = strftime (buf, size, prefixed, tm);
+      if (n)
+        {
+          memmove (buf, buf + 1, n);
+          free (prefixed);
+          return buf;
+        }
+      if (size >= max_size)
+        break;
+      size = size > max_size / 2 ? max_size : size * 2;
+      buf = xrealloc (buf, size);
+    }
+  free (prefixed);
+  free (buf);
+  return NULL;
+}
 
 /* **************************************************************** */
 /*								    */

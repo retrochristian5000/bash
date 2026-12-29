@@ -82,6 +82,8 @@ do { \
 #define MAX_ATTRIBUTES		16
 
 /* Functions from common.c */
+struct tm;
+extern char *sh_format_time (const char *, const struct tm *);
 extern void builtin_error (const char *, ...)  __attribute__((__format__ (printf, 1, 2)));
 extern void builtin_warning (const char *, ...)  __attribute__((__format__ (printf, 1, 2)));
 extern void builtin_usage (void);

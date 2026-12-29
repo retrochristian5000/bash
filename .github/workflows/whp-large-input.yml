@@ -1,0 +1,44 @@
+name: WHP Bash large input
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'parse.y'
+      - 'y.tab.c'
+      - 'shell.h'
+      - 'builtins/common.*'
+      - 'builtins/printf.def'
+      - 'builtins/history.def'
+      - 'tests/whp-large-input.py'
+      - 'tests/exportfunc.right'
+      - '.github/workflows/whp-large-input.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  large-input:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Configure and build Bash
+        run: |
+          mkdir build
+          cd build
+          ../configure --without-bash-malloc --disable-nls
+          make -j4 bash recho zecho printenv xcase
+      - name: Check large here-document queues and time formats
+        run: python3 tests/whp-large-input.py build/bash
+      - name: Check shell parser and builtin regressions
+        working-directory: tests
+        run: |
+          export THIS_SH="$PWD/../build/bash" BASH_TSTOUT="$RUNNER_TEMP/bash-test.out"
+          export TMPDIR="$RUNNER_TEMP" BUILD_DIR="$PWD/../build"
+          export PATH="$BUILD_DIR:$PATH"
+          for test in heredoc comsub comsub2 comsub-eof comsub-posix exportfunc; do
+            sh "run-$test"
+          done

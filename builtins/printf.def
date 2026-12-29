@@ -177,10 +177,6 @@ extern int errno;
 #define SKIP1 "#'-+ 0"
 #define LENMODS "hjlLtz"
 
-#ifndef TIMELEN_MAX
-#  define TIMELEN_MAX 128
-#endif
-
 extern time_t shell_start_time;
 
 #if !HAVE_ASPRINTF
@@ -583,7 +579,7 @@ printf_builtin (WORD_LIST *list)
 
 	    case '(':
 	      {
-		char *timefmt, timebuf[TIMELEN_MAX], *t;
+		char *timefmt, *timebuf, *t;
 		size_t n;
 		int r;
 		intmax_t arg;
@@ -636,16 +632,18 @@ printf_builtin (WORD_LIST *list)
 		    secs = 0;
 		    tm = localtime (&secs);
 		  }
-		n = tm ? strftime (timebuf, sizeof (timebuf), timefmt, tm) : 0;
+		timebuf = tm ? sh_format_time (timefmt, tm) : savestring ("");
 		free (timefmt);
-		if (n == 0)
-		  timebuf[0] = '\0';
-		else
-		  timebuf[sizeof(timebuf) - 1] = '\0';
+		if (timebuf == 0)
+		  {
+		    builtin_error (_("time format output too large or invalid"));
+		    PRETURN (EXECUTION_FAILURE);
+		  }
 		/* convert to %s format that preserves fieldwidth and precision */
 		modstart[0] = 's';
 		modstart[1] = '\0';
 		r = printstr (start, timebuf, strlen (timebuf), fieldwidth, precision);	/* XXX - %s for now */
+		free (timebuf);
 		if (r < 0)
 		  PRETURN (EXECUTION_FAILURE);
 		break;

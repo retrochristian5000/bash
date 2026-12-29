@@ -292,7 +292,8 @@ int parser_state;
 
 /* Variables to manage the task of reading here documents, because we need to
    defer the reading until after a complete command has been collected. */
-static REDIRECT *redir_stack[HEREDOC_MAX];
+static REDIRECT **redir_stack;
+static size_t redir_stack_size;
 int need_here_doc;
 
 /* Are we reading a here-document from a string? (alias) */
@@ -3105,13 +3106,29 @@ static int expecting_in_command;	/* XXX - maybe save previous? */
 static void
 push_heredoc (REDIRECT *r)
 {
-  if (need_here_doc >= HEREDOC_MAX)
+  if ((size_t)need_here_doc == redir_stack_size)
     {
-      last_command_exit_value = EX_BADUSAGE;
-      need_here_doc = 0;
-      report_syntax_error (_("maximum here-document count exceeded"));
-      reset_parser ();
-      exit_shell (last_command_exit_value);
+      size_t max_count, new_size;
+
+      /* Count must fit need_here_doc and the allocation size. */
+      max_count = SIZE_MAX / sizeof (*redir_stack);
+      if (max_count > INT_MAX)
+        max_count = INT_MAX;
+      if (redir_stack_size >= max_count)
+        {
+          last_command_exit_value = EX_BADUSAGE;
+          need_here_doc = 0;
+          report_syntax_error (_("maximum here-document count exceeded"));
+          reset_parser ();
+          exit_shell (last_command_exit_value);
+        }
+      new_size = redir_stack_size == 0 ? 16 :
+                 redir_stack_size > max_count / 2 ? max_count :
+                 redir_stack_size * 2;
+      if (new_size > max_count)
+        new_size = max_count;
+      redir_stack = xrealloc (redir_stack, new_size * sizeof (*redir_stack));
+      redir_stack_size = new_size;
     }
   redir_stack[need_here_doc++] = r;
 }
@@ -3527,7 +3544,8 @@ reset_parser (void)
 
   /* added post-bash-5.1 */
   need_here_doc = 0;
-  redir_stack[0] = 0;
+  if (redir_stack)
+    redir_stack[0] = 0;
   esacs_needed_count = expecting_in_token = 0;
   expecting_in_command = 0;
 
@@ -7262,10 +7280,17 @@ save_parser_state (sh_parser_state_t *ps)
   ps->expecting_in = expecting_in_token;
   ps->incmd = expecting_in_command;
 
-  if (need_here_doc == 0)
-    ps->redir_stack[0] = 0;
-  else
-    memcpy (ps->redir_stack, redir_stack, sizeof (redir_stack[0]) * HEREDOC_MAX);
+  ps->redir_stack = 0;
+  ps->redir_stack_size = 0;
+  if (need_here_doc)
+    {
+      /* A suspended gather_here_documents has its own index into the
+         queue, so preserve all slots, not just the remaining count. */
+      ps->redir_stack_size = redir_stack_size;
+      ps->redir_stack = xmalloc (redir_stack_size * sizeof (*redir_stack));
+      memcpy (ps->redir_stack, redir_stack,
+              redir_stack_size * sizeof (*redir_stack));
+    }
 
 #if defined (ALIAS) || defined (DPAREN_ARITHMETIC)
   ps->pushed_strings = pushed_string_list;
@@ -7327,15 +7352,16 @@ restore_parser_state (sh_parser_state_t *ps)
   expecting_in_token = ps->expecting_in;
   expecting_in_command = ps->incmd;
 
-#if 0
-  for (i = 0; i < HEREDOC_MAX; i++)
-    redir_stack[i] = ps->redir_stack[i];
-#else
-  if (need_here_doc == 0)
+  if (ps->redir_stack)
+    {
+      FREE (redir_stack);
+      redir_stack = ps->redir_stack;
+      redir_stack_size = ps->redir_stack_size;
+      ps->redir_stack = 0;
+      ps->redir_stack_size = 0;
+    }
+  else if (redir_stack)
     redir_stack[0] = 0;
-  else
-    memcpy (redir_stack, ps->redir_stack, sizeof (redir_stack[0]) * HEREDOC_MAX);
-#endif
 
 #if defined (ALIAS) || defined (DPAREN_ARITHMETIC)
   pushed_string_list = (STRING_SAVER *)ps->pushed_strings;
@@ -7362,6 +7388,9 @@ flush_parser_state (sh_parser_state_t *ps)
 
   FREE (ps->token_state);
   ps->token_state = 0;
+  FREE (ps->redir_stack);
+  ps->redir_stack = 0;
+  ps->redir_stack_size = 0;
 
 #if defined (ARRAY_VARS)
   if (ps->pipestatus)

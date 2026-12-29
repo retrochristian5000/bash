@@ -169,8 +169,6 @@ extern struct user_info current_user;
 #  define USE_VAR(x)
 #endif
 
-#define HEREDOC_MAX 16
-
 /* Structure in which to save partial parsing state when doing things like
    PROMPT_COMMAND and bash_execute_unix_command execution. */
 
@@ -222,7 +220,8 @@ typedef struct _sh_parser_state_t
 
   /* structures affecting the parser */
   void *pushed_strings;
-  REDIRECT *redir_stack[HEREDOC_MAX];
+  REDIRECT **redir_stack;
+  size_t redir_stack_size;
 } sh_parser_state_t;
 
 typedef struct _sh_input_line_state_t
