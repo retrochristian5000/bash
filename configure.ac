@@ -740,7 +740,7 @@ esac
 
 case "$host_os" in
 opennt*|interix*)	MAKE_SHELL="$INTERIX_ROOT/bin/sh" ;;
-*)			MAKE_SHELL=/bin/sh ;;
+*)			MAKE_SHELL=${CONFIG_SHELL:-/bin/sh} ;;
 esac
 AC_SUBST(MAKE_SHELL)
 

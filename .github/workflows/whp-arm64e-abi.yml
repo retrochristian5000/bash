@@ -7,6 +7,7 @@ on:
       - 'configure'
       - 'configure.ac'
       - 'support/config.guess'
+      - 'support/whp-bootstrap-shell.zsh'
       - 'support/whp-arm64e-macho.sh'
       - 'tests/whp-arm64e-abi.py'
       - '.github/workflows/whp-arm64e-abi.yml'
@@ -15,6 +16,7 @@ on:
       - 'configure'
       - 'configure.ac'
       - 'support/config.guess'
+      - 'support/whp-bootstrap-shell.zsh'
       - 'support/whp-arm64e-macho.sh'
       - 'tests/whp-arm64e-abi.py'
       - '.github/workflows/whp-arm64e-abi.yml'
@@ -35,12 +37,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Verify Mach-O subtype and reject a wrong compiler
         run: python3 tests/whp-arm64e-abi.py
+      - name: Install Zsh for independent bootstrap
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends zsh
       - name: Build ordinary Linux Bash and exercise POSIX behavior
         if: runner.os == 'Linux'
         run: |
           mkdir build
           cd build
-          ../configure --disable-nls --without-bash-malloc
+          root_shell="$(cd .. && pwd -P)/support/whp-bootstrap-shell.zsh"
+          CONFIG_SHELL="$root_shell" SHELL="$root_shell" \
+            "$root_shell" ../configure --disable-nls --without-bash-malloc
+          grep -Fx "SHELL = $root_shell" Makefile
+          printf 'whp-check-shell:\n\t@test -n "$$ZSH_VERSION" && words="one two"; set -- $$words; test "$$#" = 2\n' > whp-check-shell.mk
+          make -s -f Makefile -f whp-check-shell.mk whp-check-shell
           make -j4 bash
           sh ../tests/whp-posix-fd.sh "$PWD/bash"
       - name: Reject an ARM64e compile with a plain ARM64 linker
@@ -65,9 +75,14 @@ jobs:
           mkdir build
           cd build
           target="arm64e-apple-darwin$(uname -r)"
-          CC=clang CFLAGS="-arch arm64e" LDFLAGS="-arch arm64e" \
-            ../configure --build="$target" --host="$target" --disable-nls \
-              --without-bash-malloc
+          root_shell="$(cd .. && pwd -P)/support/whp-bootstrap-shell.zsh"
+          CONFIG_SHELL="$root_shell" SHELL="$root_shell" \
+            CC=clang CFLAGS="-arch arm64e" LDFLAGS="-arch arm64e" \
+            "$root_shell" ../configure --build="$target" --host="$target" \
+              --disable-nls --without-bash-malloc
+          grep -Fx "SHELL = $root_shell" Makefile
+          printf 'whp-check-shell:\n\t@test -n "$$ZSH_VERSION" && words="one two"; set -- $$words; test "$$#" = 2\n' > whp-check-shell.mk
+          make -s -f Makefile -f whp-check-shell.mk whp-check-shell
           make -j4 bash
           sh ../support/whp-arm64e-macho.sh bash executable
           ./bash -c 'case "$MACHTYPE" in arm64e-apple-darwin*) ;; *) exit 1;; esac; f() { printf "%s\n" "$(echo arm64e)"; }; f | grep -x arm64e'
