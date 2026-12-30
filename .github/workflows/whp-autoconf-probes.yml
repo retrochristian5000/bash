@@ -1,0 +1,35 @@
+name: WHP Bash Autoconf capability probes
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'aclocal.m4'
+      - 'configure'
+      - 'configure.ac'
+      - 'config.h.in'
+      - 'include/posixwait.h'
+      - 'jobs.c'
+      - 'tests/whp-autoconf-probes.py'
+      - '.github/workflows/whp-autoconf-probes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Configure and build optimized Bash
+        run: |
+          mkdir build
+          cd build
+          bash_cv_sys_errlist=yes bash_cv_type_socklen_t=no CFLAGS=-O2 \
+            ../configure --disable-nls --without-bash-malloc
+          make -j3 bash
+      - name: Exercise real capability probes and lastpipe status
+        run: python3 tests/whp-autoconf-probes.py build

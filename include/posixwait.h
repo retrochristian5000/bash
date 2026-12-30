@@ -21,6 +21,8 @@
 #if !defined (_POSIXWAIT_H_)
 #  define _POSIXWAIT_H_
 
+#include <limits.h>
+
 /* If _POSIX_VERSION is not defined, we assume that <sys/wait.h> defines
    a `union wait' and various macros used to manipulate it.  Look in
    unionwait.h for the things we expect to find. */
@@ -103,5 +105,38 @@ typedef int WAIT;
 #  endif /* !WIFCORED */
 
 #endif /* !_POSIX_VERSION */
+
+/* Make a synthetic normal-exit wait status using the target's actual
+   wait macros rather than a configure-time fork or guessed cross offset.
+   Return zero only if the target's representation cannot be encoded. */
+static inline int
+bash_make_wait_status (int code, WAIT *result)
+{
+  unsigned int value = (unsigned int) code & 0xffU;
+
+#if defined (W_EXITCODE)
+  WSTATUS (*result) = W_EXITCODE (value, 0);
+#elif !defined (_POSIX_VERSION)
+  WSTATUS (*result) = 0;
+  result->w_retcode = value;
+#else
+  unsigned int shift;
+  WAIT candidate;
+  /* POSIX defines decoding, not encoding.  For an implementation
+     that omits W_EXITCODE, identify the eight-bit exit field using
+     its own macros.  Use lvalues for Darwin-style wait macros. */
+  for (shift = 0; shift <= sizeof (unsigned int) * CHAR_BIT - 8; shift++)
+    {
+      WSTATUS (candidate) = (int) (0xffU << shift);
+      if (WIFEXITED (candidate) && WEXITSTATUS (candidate) == 0xff)
+        {
+          WSTATUS (*result) = (int) (value << shift);
+          return WIFEXITED (*result) && WEXITSTATUS (*result) == (int) value;
+        }
+    }
+  return 0;
+#endif
+  return WIFEXITED (*result) && WEXITSTATUS (*result) == (int) value;
+}
 
 #endif /* !_POSIXWAIT_H_ */

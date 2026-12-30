@@ -1648,8 +1648,9 @@ append_process (char *name, pid_t pid, int status, int jid)
 
   t = alloc_process (name, pid);
 
-  /* set process exit status using offset discovered by configure */
-  t->status = (status & 0xff) << WEXITSTATUS_OFFSET;
+  /* Encode a normal exit using the target's wait-status representation. */
+  if (bash_make_wait_status (status, &t->status) == 0)
+    programming_error (_("cannot encode synthetic wait status: %d"), status);
   t->running = PS_DONE;
 
   js.c_reaped++;	/* XXX */

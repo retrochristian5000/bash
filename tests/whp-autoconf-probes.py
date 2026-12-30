@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Check optimized Autoconf probes and synthetic wait statuses."""
+import os
+import pathlib
+import shlex
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def run(args, **kwargs):
+    return subprocess.run(args, check=True, **kwargs)
+
+
+def main():
+    build = pathlib.Path(sys.argv[1]).resolve()
+    config = (build / 'config.h').read_text()
+    assert 'WEXITSTATUS_OFFSET' not in config
+    assert '#define socklen_t ' not in config
+    cc = shlex.split(os.environ.get('CC', 'cc'))
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp)
+        # The original unused assignment could disappear at -O2.
+        src = path / 'errlist.c'
+        exe = path / 'errlist'
+        src.write_text('''
+#include <errno.h>
+extern char *sys_errlist[];
+extern int sys_nerr;
+int main(void) {
+  volatile int count = sys_nerr;
+  const char *volatile msg = sys_errlist[0];
+  return count <= 0 || msg == 0;
+}
+''')
+        result = subprocess.run(cc + ['-O2', str(src), '-o', str(exe)],
+                                capture_output=True)
+        expected = result.returncode == 0
+        assert ('#define HAVE_SYS_ERRLIST 1' in config) == expected
+        # Drive all 256 exit values with both the platform's real macros
+        # and a synthetic lvalue-taking implementation with no W_EXITCODE.
+        src = path / 'wait-status.c'
+        for fixture in ('', '''
+#undef W_EXITCODE
+#undef WEXITSTATUS
+#undef WIFEXITED
+#define WEXITSTATUS(s) ((*(int *)&(s) >> 16) & 255)
+#define WIFEXITED(s) ((*(int *)&(s) & 65535) == 0)
+'''):
+            src.write_text('''
+#include <unistd.h>
+#include <sys/wait.h>
+#include <assert.h>
+#define HAVE_SYS_WAIT_H 1
+''' + fixture + '''
+#include "posixwait.h"
+int main(void) {
+  WAIT status;
+  for (int i = 0; i < 256; i++) {
+    assert(bash_make_wait_status(i, &status));
+    assert(WIFEXITED(status));
+    assert(WEXITSTATUS(status) == i);
+  }
+  return 0;
+}
+''')
+            run(cc + ['-std=c11', '-O2', '-D_DEFAULT_SOURCE', '-D_DARWIN_C_SOURCE',
+                      '-I' + str(ROOT / 'include'), str(src),
+                      '-o', str(exe)])
+            run([str(exe)])
+    run([str(build / 'bash'), '-c', '''
+set -o pipefail
+shopt -s lastpipe
+finish() { return "$1"; }
+for code in 0 1 2 42 127 128 130 255; do
+  : | finish "$code"
+  result=("$?" "${PIPESTATUS[@]}")
+  [[ ${result[0]} == "$code" && ${result[1]} == 0 &&
+     ${result[2]} == "$code" ]] || exit 9
+done
+'''])
+    print('Real optimized symbol detection, 512 wait-status encodings and lastpipe passed')
+
+
+if __name__ == '__main__':
+    main()

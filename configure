@@ -18512,7 +18512,7 @@ then
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for sig_atomic_t" >&5
 printf %s "checking for sig_atomic_t... " >&6; }
-if test ${bash_cv_type_sig_atomic_t+y}
+if test ${bash_cv_type_compiles_sig_atomic_t+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
@@ -18533,24 +18533,30 @@ else case e in #(
 #endif
 #include <signal.h>
 
+int
+main (void)
+{
+  sig_atomic_t bash_type_probe;
+  (void) sizeof bash_type_probe;
+  return 0;
+}
 _ACEOF
-if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
-  $EGREP_TRADITIONAL "sig_atomic_t" >/dev/null 2>&1
+if ac_fn_c_try_compile "$LINENO"
 then :
-  bash_cv_type_sig_atomic_t=yes
+  bash_cv_type_compiles_sig_atomic_t=yes
 else case e in #(
-  e) bash_cv_type_sig_atomic_t=no ;;
+  e) bash_cv_type_compiles_sig_atomic_t=no ;;
 esac
 fi
-rm -rf conftest*
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
  ;;
 esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_sig_atomic_t" >&5
-printf "%s\n" "$bash_cv_type_sig_atomic_t" >&6; }
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_compiles_sig_atomic_t" >&5
+printf "%s\n" "$bash_cv_type_compiles_sig_atomic_t" >&6; }
 
-if test $bash_cv_type_sig_atomic_t = no; then
+if test $bash_cv_type_compiles_sig_atomic_t = no; then
   printf "%s\n" "#define sig_atomic_t int" >>confdefs.h
 
 fi
@@ -19583,7 +19589,7 @@ fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for sys_errlist and sys_nerr" >&5
 printf %s "checking for sys_errlist and sys_nerr... " >&6; }
-if test ${bash_cv_sys_errlist+y}
+if test ${bash_cv_sys_errlist_link+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
@@ -19598,7 +19604,10 @@ main (void)
 
 extern char *sys_errlist[];
 extern int sys_nerr;
-char *msg = sys_errlist[sys_nerr - 1];
+/* Preserve actual relocations even with optimizing compilers. */
+volatile int count = sys_nerr;
+const char *volatile msg = sys_errlist[0];
+return count <= 0 || msg == 0;
 
   ;
   return 0;
@@ -19606,9 +19615,9 @@ char *msg = sys_errlist[sys_nerr - 1];
 _ACEOF
 if ac_fn_c_try_link "$LINENO"
 then :
-  bash_cv_sys_errlist=yes
+  bash_cv_sys_errlist_link=yes
 else case e in #(
-  e) bash_cv_sys_errlist=no
+  e) bash_cv_sys_errlist_link=no
  ;;
 esac
 fi
@@ -19617,9 +19626,9 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
 esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_sys_errlist" >&5
-printf "%s\n" "$bash_cv_sys_errlist" >&6; }
-if test $bash_cv_sys_errlist = yes; then
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_sys_errlist_link" >&5
+printf "%s\n" "$bash_cv_sys_errlist_link" >&6; }
+if test $bash_cv_sys_errlist_link = yes; then
 printf "%s\n" "#define HAVE_SYS_ERRLIST 1" >>confdefs.h
 
 fi
@@ -19797,7 +19806,7 @@ fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for clock_t" >&5
 printf %s "checking for clock_t... " >&6; }
-if test ${bash_cv_type_clock_t+y}
+if test ${bash_cv_type_compiles_clock_t+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
@@ -19818,24 +19827,30 @@ else case e in #(
 #endif
 #include <sys/times.h>
 
+int
+main (void)
+{
+  clock_t bash_type_probe;
+  (void) sizeof bash_type_probe;
+  return 0;
+}
 _ACEOF
-if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
-  $EGREP_TRADITIONAL "clock_t" >/dev/null 2>&1
+if ac_fn_c_try_compile "$LINENO"
 then :
-  bash_cv_type_clock_t=yes
+  bash_cv_type_compiles_clock_t=yes
 else case e in #(
-  e) bash_cv_type_clock_t=no ;;
+  e) bash_cv_type_compiles_clock_t=no ;;
 esac
 fi
-rm -rf conftest*
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
  ;;
 esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_clock_t" >&5
-printf "%s\n" "$bash_cv_type_clock_t" >&6; }
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_compiles_clock_t" >&5
+printf "%s\n" "$bash_cv_type_compiles_clock_t" >&6; }
 
-if test $bash_cv_type_clock_t = no; then
+if test $bash_cv_type_compiles_clock_t = no; then
   printf "%s\n" "#define clock_t long" >>confdefs.h
 
 fi
@@ -19844,7 +19859,7 @@ fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for sigset_t" >&5
 printf %s "checking for sigset_t... " >&6; }
-if test ${bash_cv_type_sigset_t+y}
+if test ${bash_cv_type_compiles_sigset_t+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
@@ -19865,24 +19880,30 @@ else case e in #(
 #endif
 #include <signal.h>
 
+int
+main (void)
+{
+  sigset_t bash_type_probe;
+  (void) sizeof bash_type_probe;
+  return 0;
+}
 _ACEOF
-if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
-  $EGREP_TRADITIONAL "sigset_t" >/dev/null 2>&1
+if ac_fn_c_try_compile "$LINENO"
 then :
-  bash_cv_type_sigset_t=yes
+  bash_cv_type_compiles_sigset_t=yes
 else case e in #(
-  e) bash_cv_type_sigset_t=no ;;
+  e) bash_cv_type_compiles_sigset_t=no ;;
 esac
 fi
-rm -rf conftest*
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
  ;;
 esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_sigset_t" >&5
-printf "%s\n" "$bash_cv_type_sigset_t" >&6; }
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_compiles_sigset_t" >&5
+printf "%s\n" "$bash_cv_type_compiles_sigset_t" >&6; }
 
-if test $bash_cv_type_sigset_t = no; then
+if test $bash_cv_type_compiles_sigset_t = no; then
   printf "%s\n" "#define sigset_t int" >>confdefs.h
 
 fi
@@ -19892,7 +19913,7 @@ if test "$ac_cv_header_sys_socket_h" = "yes"; then
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for socklen_t" >&5
 printf %s "checking for socklen_t... " >&6; }
-if test ${bash_cv_type_socklen_t+y}
+if test ${bash_cv_type_compiles_socklen_t+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
@@ -19913,27 +19934,33 @@ else case e in #(
 #endif
 #include <sys/socket.h>
 
+int
+main (void)
+{
+  socklen_t bash_type_probe;
+  (void) sizeof bash_type_probe;
+  return 0;
+}
 _ACEOF
-if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
-  $EGREP_TRADITIONAL "socklen_t" >/dev/null 2>&1
+if ac_fn_c_try_compile "$LINENO"
 then :
-  bash_cv_type_socklen_t=yes
+  bash_cv_type_compiles_socklen_t=yes
 else case e in #(
-  e) bash_cv_type_socklen_t=no ;;
+  e) bash_cv_type_compiles_socklen_t=no ;;
 esac
 fi
-rm -rf conftest*
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
  ;;
 esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_socklen_t" >&5
-printf "%s\n" "$bash_cv_type_socklen_t" >&6; }
-if test $bash_cv_type_socklen_t = yes; then
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_compiles_socklen_t" >&5
+printf "%s\n" "$bash_cv_type_compiles_socklen_t" >&6; }
+if test $bash_cv_type_compiles_socklen_t = yes; then
 	printf "%s\n" "#define HAVE_SOCKLEN_T 1" >>confdefs.h
 
 	fi
-if test $bash_cv_type_socklen_t = no; then
+if test $bash_cv_type_compiles_socklen_t = no; then
   printf "%s\n" "#define socklen_t unsigned int" >>confdefs.h
 
 fi
@@ -20603,128 +20630,41 @@ fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for struct timezone in sys/time.h and time.h" >&5
 printf %s "checking for struct timezone in sys/time.h and time.h... " >&6; }
-if test ${bash_cv_struct_timezone+y}
+if test ${bash_cv_struct_timezone_complete+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
-  e)
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-#include <sys/time.h>
-
-_ACEOF
-if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
-  $EGREP_TRADITIONAL "struct timezone" >/dev/null 2>&1
-then :
-  bash_cv_struct_timezone=yes
-else case e in #(
   e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
+#if HAVE_SYS_TIME_H
+#include <sys/time.h>
+#endif
 #include <time.h>
-
+int
+main (void)
+{
+  struct timezone tz;
+  (void) sizeof tz;
+  return 0;
+}
 _ACEOF
-if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
-  $EGREP_TRADITIONAL "struct timezone" >/dev/null 2>&1
+if ac_fn_c_try_compile "$LINENO"
 then :
-  bash_cv_struct_timezone=yes
+  bash_cv_struct_timezone_complete=yes
 else case e in #(
-  e) bash_cv_struct_timezone=no ;;
+  e) bash_cv_struct_timezone_complete=no ;;
 esac
 fi
-rm -rf conftest*
- ;;
-esac
-fi
-rm -rf conftest*
-
- ;;
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
 esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_struct_timezone" >&5
-printf "%s\n" "$bash_cv_struct_timezone" >&6; }
-if test $bash_cv_struct_timezone = yes; then
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_struct_timezone_complete" >&5
+printf "%s\n" "$bash_cv_struct_timezone_complete" >&6; }
+if test $bash_cv_struct_timezone_complete = yes; then
   printf "%s\n" "#define HAVE_STRUCT_TIMEZONE 1" >>confdefs.h
 
 fi
-
-
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for offset of exit status in return status from wait" >&5
-printf %s "checking for offset of exit status in return status from wait... " >&6; }
-if test ${bash_cv_wexitstatus_offset+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) if test "$cross_compiling" = yes
-then :
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: cannot check WEXITSTATUS offset if cross compiling -- defaulting to 0" >&5
-printf "%s\n" "$as_me: WARNING: cannot check WEXITSTATUS offset if cross compiling -- defaulting to 0" >&2;}
-    bash_cv_wexitstatus_offset=0
-
-else case e in #(
-  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
-#include <stdlib.h>
-#include <unistd.h>
-
-#include <sys/wait.h>
-
-int
-main(int c, char **v)
-{
-  pid_t pid, p;
-  int s, i, n;
-
-  s = 0;
-  pid = fork();
-  if (pid == 0)
-    exit (42);
-
-  /* wait for the process */
-  p = wait(&s);
-  if (p != pid)
-    exit (255);
-
-  /* crack s */
-  for (i = 0; i < (sizeof(s) * 8); i++)
-    {
-      n = (s >> i) & 0xff;
-      if (n == 42)
-	exit (i);
-    }
-
-  exit (254);
-}
-
-_ACEOF
-if ac_fn_c_try_run "$LINENO"
-then :
-  bash_cv_wexitstatus_offset=0
-else case e in #(
-  e) bash_cv_wexitstatus_offset=$? ;;
-esac
-fi
-rm -f core *.core core.conftest.* gmon.out bb.out conftest$ac_exeext \
-  conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
-esac
-fi
- ;;
-esac
-fi
-
-if test "$bash_cv_wexitstatus_offset" -gt 32 ; then
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: bad exit status from test program -- defaulting to 0" >&5
-printf "%s\n" "$as_me: WARNING: bad exit status from test program -- defaulting to 0" >&2;}
-  bash_cv_wexitstatus_offset=0
-fi
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_wexitstatus_offset" >&5
-printf "%s\n" "$bash_cv_wexitstatus_offset" >&6; }
-
-printf "%s\n" "#define WEXITSTATUS_OFFSET $bash_cv_wexitstatus_offset" >>confdefs.h
-
-
-
 
 
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for struct timespec in <time.h>" >&5

@@ -20,15 +20,15 @@ dnl
 dnl check for typedef'd symbols in header files, but allow the caller to
 dnl specify the include files to be checked in addition to the default
 dnl
-dnl This could be changed to use AC_COMPILE_IFELSE instead of AC_EGREP_CPP
+dnl Require a complete, usable type rather than a matching token in preprocessed text.
 dnl 
 dnl BASH_CHECK_TYPE(TYPE, HEADERS, DEFAULT[, VALUE-IF-FOUND])
 AC_DEFUN(BASH_CHECK_TYPE,
 [
 AC_REQUIRE([BASH_HEADER_INTTYPES])
 AC_MSG_CHECKING(for $1)
-AC_CACHE_VAL(bash_cv_type_$1,
-[AC_EGREP_CPP($1, [#include <sys/types.h>
+AC_CACHE_VAL(bash_cv_type_compiles_$1,
+[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
 #if HAVE_STDLIB_H
 #include <stdlib.h>
 #endif
@@ -42,12 +42,13 @@ AC_CACHE_VAL(bash_cv_type_$1,
 #include <stdint.h>
 #endif
 $2
-], bash_cv_type_$1=yes, bash_cv_type_$1=no)])
-AC_MSG_RESULT($bash_cv_type_$1)
-ifelse($#, 4, [if test $bash_cv_type_$1 = yes; then
+]], [[$1 bash_type_probe; (void) sizeof bash_type_probe;]])],
+ [bash_cv_type_compiles_$1=yes], [bash_cv_type_compiles_$1=no])])
+AC_MSG_RESULT($bash_cv_type_compiles_$1)
+ifelse($#, 4, [if test $bash_cv_type_compiles_$1 = yes; then
 	AC_DEFINE($4)
 	fi])
-if test $bash_cv_type_$1 = no; then
+if test $bash_cv_type_compiles_$1 = no; then
   AC_DEFINE_UNQUOTED($1, $3)
 fi
 ])
@@ -208,18 +209,21 @@ AC_SUBST([SIGLIST_O])
 dnl Check for sys_errlist[] and sys_nerr, check for declaration
 AC_DEFUN(BASH_SYS_ERRLIST,
 [AC_MSG_CHECKING([for sys_errlist and sys_nerr])
-AC_CACHE_VAL(bash_cv_sys_errlist,
+AC_CACHE_VAL(bash_cv_sys_errlist_link,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <errno.h>
 ]],[[
 extern char *sys_errlist[];
 extern int sys_nerr;
-char *msg = sys_errlist[sys_nerr - 1];
+/* Preserve actual relocations even with optimizing compilers. */
+volatile int count = sys_nerr;
+const char *volatile msg = sys_errlist[0];
+return count <= 0 || msg == 0;
 ]] )],
-[bash_cv_sys_errlist=yes], [bash_cv_sys_errlist=no]
+[bash_cv_sys_errlist_link=yes], [bash_cv_sys_errlist_link=no]
 )])
-AC_MSG_RESULT($bash_cv_sys_errlist)
-if test $bash_cv_sys_errlist = yes; then
+AC_MSG_RESULT($bash_cv_sys_errlist_link)
+if test $bash_cv_sys_errlist_link = yes; then
 AC_DEFINE(HAVE_SYS_ERRLIST)
 fi
 ])
@@ -1076,16 +1080,18 @@ fi
 
 AC_DEFUN(BASH_STRUCT_TIMEZONE,
 [AC_MSG_CHECKING(for struct timezone in sys/time.h and time.h)
-AC_CACHE_VAL(bash_cv_struct_timezone,
+AC_CACHE_VAL(bash_cv_struct_timezone_complete,
 [
-AC_EGREP_HEADER(struct timezone, sys/time.h,
-		bash_cv_struct_timezone=yes,
-		AC_EGREP_HEADER(struct timezone, time.h,
-			bash_cv_struct_timezone=yes,
-			bash_cv_struct_timezone=no))
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if HAVE_SYS_TIME_H
+#include <sys/time.h>
+#endif
+#include <time.h>
+]], [[struct timezone tz; (void) sizeof tz;]])],
+ [bash_cv_struct_timezone_complete=yes], [bash_cv_struct_timezone_complete=no])
 ])
-AC_MSG_RESULT($bash_cv_struct_timezone)
-if test $bash_cv_struct_timezone = yes; then
+AC_MSG_RESULT($bash_cv_struct_timezone_complete)
+if test $bash_cv_struct_timezone_complete = yes; then
   AC_DEFINE(HAVE_STRUCT_TIMEZONE)
 fi
 ])
@@ -2082,53 +2088,6 @@ main()
     AC_DEFINE(HAVE_VSNPRINTF, 0,
       [Define if you have a standard-conformant vsnprintf function.])
   fi
-])
-
-AC_DEFUN(BASH_STRUCT_WEXITSTATUS_OFFSET,
-[AC_MSG_CHECKING(for offset of exit status in return status from wait)
-AC_CACHE_VAL(bash_cv_wexitstatus_offset,
-[AC_RUN_IFELSE([AC_LANG_SOURCE([[
-#include <stdlib.h>
-#include <unistd.h>
-
-#include <sys/wait.h>
-
-int
-main(int c, char **v)
-{
-  pid_t pid, p;
-  int s, i, n;
-
-  s = 0;
-  pid = fork();
-  if (pid == 0)
-    exit (42);
-
-  /* wait for the process */
-  p = wait(&s);
-  if (p != pid)
-    exit (255);
-
-  /* crack s */
-  for (i = 0; i < (sizeof(s) * 8); i++)
-    {
-      n = (s >> i) & 0xff;
-      if (n == 42)
-	exit (i);
-    }
-
-  exit (254);
-}
-]])], [bash_cv_wexitstatus_offset=0], [bash_cv_wexitstatus_offset=$?],
-   [AC_MSG_WARN(cannot check WEXITSTATUS offset if cross compiling -- defaulting to 0)
-    bash_cv_wexitstatus_offset=0]
-)])
-if test "$bash_cv_wexitstatus_offset" -gt 32 ; then
-  AC_MSG_WARN(bad exit status from test program -- defaulting to 0)
-  bash_cv_wexitstatus_offset=0
-fi
-AC_MSG_RESULT($bash_cv_wexitstatus_offset)
-AC_DEFINE_UNQUOTED([WEXITSTATUS_OFFSET], [$bash_cv_wexitstatus_offset], [Offset of exit status in wait status word])
 ])
 
 AC_DEFUN([BASH_FUNC_SBRK],
