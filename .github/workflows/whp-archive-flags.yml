@@ -1,0 +1,35 @@
+name: WHP Bash archive flags
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'configure'
+      - 'configure.ac'
+      - 'support/whp-check-archive.sh'
+      - 'builtins/Makefile.in'
+      - 'lib/**/Makefile.in'
+      - 'tests/whp-archive-flags.py'
+      - '.github/workflows/whp-archive-flags.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build Bash with explicitly selected archive flags
+        run: |
+          mkdir build
+          cd build
+          ARFLAGS=crs ../configure --disable-nls --without-bash-malloc
+          grep -Fx 'ARFLAGS = crs' lib/glob/Makefile
+          make -j3 bash
+          ./bash -c 'printf "%s\n" archive-ok'
+      - name: Verify incorrect flags and failed indexing cannot be cached
+        run: python3 tests/whp-archive-flags.py build

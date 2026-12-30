@@ -918,6 +918,9 @@ CFLAGS
 LDFLAGS
 LIBS
 CPPFLAGS
+AR
+ARFLAGS
+RANLIB
 YACC
 YFLAGS
 CPP'
@@ -1670,6 +1673,9 @@ Some influential environment variables:
   LIBS        libraries to pass to the linker, e.g. -l<library>
   CPPFLAGS    (Objective) C/C++ preprocessor flags, e.g. -I<include dir> if
               you have headers in a nonstandard directory <include dir>
+  AR          host static library archiver
+  ARFLAGS     flags for host static library creation
+  RANLIB      host archive indexer
   YACC        The 'Yet Another Compiler Compiler' implementation to use.
               Defaults to the first program found out of: 'bison -y', 'byacc',
               'yacc'.
@@ -6380,6 +6386,24 @@ esac
   fi
 else
   RANLIB="$ac_cv_prog_RANLIB"
+fi
+
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the selected archive tools create linkable libraries" >&5
+printf %s "checking whether the selected archive tools create linkable libraries... " >&6; }
+if CC="$CC" CPPFLAGS="$CPPFLAGS" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
+   LIBS="$LIBS" AR="$AR" ARFLAGS="$ARFLAGS" RANLIB="$RANLIB" \
+   OBJEXT="$ac_objext" EXEEXT="$ac_exeext" \
+   "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-check-archive.sh" >&5 2>&1; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+else
+  whp_archive_status=$?
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+  if test "$whp_archive_status" -gt 128; then
+    exit "$whp_archive_status"
+  fi
+  as_fn_error $? "cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log" "$LINENO" 5
 fi
 
 for ac_prog in 'bison -y' byacc

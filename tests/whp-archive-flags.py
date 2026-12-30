@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Exercise the real archive probe and generated Makefile failure handling."""
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROBE = ROOT / 'support/whp-check-archive.sh'
+
+
+def run(args, *, cwd, env=None, good=True):
+    result = subprocess.run(args, cwd=cwd, env=env, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    assert (result.returncode == 0) == good, (args, result.returncode, result.stdout)
+    return result.stdout
+
+
+def main():
+    ar = shutil.which('ar')
+    ranlib = shutil.which('ranlib')
+    assert ar and ranlib
+    env = dict(os.environ, CC=os.environ.get('CC', 'cc'), CPPFLAGS='', CFLAGS='',
+               LDFLAGS='', LIBS='', AR=ar, RANLIB=ranlib,
+               OBJEXT='o', EXEEXT='')
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+
+        def probe(flags, *, archiver=ar, indexer=ranlib, good=True):
+            run(['sh', str(PROBE)], cwd=root,
+                env=dict(env, ARFLAGS=flags, AR=archiver, RANLIB=indexer),
+                good=good)
+            assert not list(root.glob('conftest.whp-archive-*'))
+
+        for flags in ('cr', '-cr', 'crs'):
+            probe(flags)
+        probe('crs', indexer=':')
+        probe('t', good=False)
+        probe('cr', archiver=':', good=False)
+        probe('cr', indexer='false', good=False)
+        version = subprocess.run([ar, '--version'], text=True, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT).stdout
+        if 'GNU ar' in version:
+            probe('crD')
+            probe('crT', good=False)
+
+        bad = root / 'bad-config'
+        bad.mkdir()
+        configure = run(['sh', str(ROOT / 'configure'), '--disable-nls',
+                         '--without-bash-malloc'], cwd=bad,
+                        env=dict(os.environ, AR=ar, ARFLAGS='t', RANLIB=ranlib),
+                        good=False)
+        assert 'cannot create and link a static library with AR=' in configure
+
+        # A failed indexer must fail the real archive target and remove
+        # the partial output, so a second make cannot skip the repair.
+        if len(sys.argv) == 2:
+            build = pathlib.Path(sys.argv[1]).resolve()
+            glob = build / 'lib/glob'
+            archive = glob / 'libglob.a'
+            assert archive.is_file()
+            archive.unlink()
+            run(['make', 'libglob.a', 'ARFLAGS=t'], cwd=glob, good=False)
+            assert not archive.exists()
+            run(['make', 'libglob.a', 'RANLIB=false'], cwd=glob, good=False)
+            assert not archive.exists()
+            failed = root / 'partial-ar'
+            failed.write_text('#!/bin/sh\n: > "$2"\nexit 41\n')
+            failed.chmod(0o755)
+            run(['make', 'libglob.a', 'AR=' + str(failed)], cwd=glob, good=False)
+            assert not archive.exists()
+            run(['make', 'libglob.a'], cwd=glob)
+            assert archive.read_bytes().startswith(b'!<arch>\n')
+
+    print('Archive creation/link, invalid flags, no-op tools and retry checks passed')
+
+
+if __name__ == '__main__':
+    main()

@@ -129,13 +129,17 @@ all: libreadline.a libhistory.a
 
 libreadline.a: $(OBJECTS)
 	$(RM) $@
-	$(AR) $(ARFLAGS) $@ $(OBJECTS)
-	-test -n "$(RANLIB)" && $(RANLIB) $@
+	$(AR) $(ARFLAGS) $@ $(OBJECTS) || { status=$$?; $(RM) -f $@; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) $@ || { status=$$?; $(RM) -f $@; exit $$status; }; \
+	fi
 
 libhistory.a: $(HISTOBJ) xmalloc.o xfree.o
 	$(RM) $@
-	$(AR) $(ARFLAGS) $@ $(HISTOBJ) xmalloc.o xfree.o
-	-test -n "$(RANLIB)" && $(RANLIB) $@
+	$(AR) $(ARFLAGS) $@ $(HISTOBJ) xmalloc.o xfree.o || { status=$$?; $(RM) -f $@; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) $@ || { status=$$?; $(RM) -f $@; exit $$status; }; \
+	fi
 
 documentation: force
 	test -d doc || mkdir doc

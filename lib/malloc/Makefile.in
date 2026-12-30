@@ -83,18 +83,24 @@ all:		malloc
 
 malloc: ${MALLOC_OBJS}
 	${RM} libmalloc.a
-	${AR} ${ARFLAGS} libmalloc.a ${MALLOC_OBJS}
-	-test -n "$(RANLIB)" && $(RANLIB) libmalloc.a
+	${AR} ${ARFLAGS} libmalloc.a ${MALLOC_OBJS} || { status=$$?; $(RM) -f libmalloc.a; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) libmalloc.a || { status=$$?; $(RM) -f libmalloc.a; exit $$status; }; \
+	fi
 
 stubmalloc: ${STUB_OBJS}
 	${RM} libmalloc.a
-	${AR} ${ARFLAGS} libmalloc.a ${STUB_OBJS}
-	-test -n "$(RANLIB)" && $(RANLIB) libmalloc.a
+	${AR} ${ARFLAGS} libmalloc.a ${STUB_OBJS} || { status=$$?; $(RM) -f libmalloc.a; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) libmalloc.a || { status=$$?; $(RM) -f libmalloc.a; exit $$status; }; \
+	fi
 
 alloca: ${ALLOCA}
 	${RM} libmalloc.a
-	${AR} ${ARFLAGS} libmalloc.a ${ALLOCA}
-	-test -n "$(RANLIB)" && $(RANLIB) libmalloc.a
+	${AR} ${ARFLAGS} libmalloc.a ${ALLOCA} || { status=$$?; $(RM) -f libmalloc.a; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) libmalloc.a || { status=$$?; $(RM) -f libmalloc.a; exit $$status; }; \
+	fi
 
 alloca.o:	$(srcdir)/$(ALLOCA_SOURCE)
 	$(CC) $(CCFLAGS) -c $(srcdir)/$(ALLOCA_SOURCE)

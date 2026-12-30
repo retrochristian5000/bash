@@ -178,8 +178,10 @@ targets: libbuiltins.a $(HELPFILES_TARGET)
 
 libbuiltins.a: $(MKBUILTINS) $(OFILES) builtins.o
 	$(RM) $@
-	$(AR) $(ARFLAGS) $@ $(OFILES)
-	-$(RANLIB) $@
+	$(AR) $(ARFLAGS) $@ $(OFILES) || { status=$$?; $(RM) -f $@; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) $@ || { status=$$?; $(RM) -f $@; exit $$status; }; \
+	fi
 
 tmpbuiltins.c:	$(MKBUILTINS) $(DEFSRC)
 	./$(MKBUILTINS) -externfile tmpbuiltins.h -structfile $@ \

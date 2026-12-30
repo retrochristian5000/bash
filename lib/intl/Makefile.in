@@ -122,8 +122,10 @@ rest: charset.alias ref-add.sed ref-del.sed
 
 libintl.a libgnuintl.a: $(OBJECTS)
 	rm -f $@
-	$(AR) $(ARFLAGS) $@ $(OBJECTS)
-	$(RANLIB) $@
+	$(AR) $(ARFLAGS) $@ $(OBJECTS) || { status=$$?; rm -f $@; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) $@ || { status=$$?; rm -f $@; exit $$status; }; \
+	fi
 
 .SUFFIXES:
 .SUFFIXES: .c .y .o .lo .sin .sed

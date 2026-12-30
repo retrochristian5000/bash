@@ -722,11 +722,30 @@ dnl END READLINE and HISTORY LIBRARY SECTION
 
 dnl programs needed by the build and install process
 AC_PROG_INSTALL
+AC_ARG_VAR([AR], [host static library archiver])
+AC_ARG_VAR([ARFLAGS], [flags for host static library creation])
+AC_ARG_VAR([RANLIB], [host archive indexer])
 AC_CHECK_TOOL(AR, ar)
 dnl Set default for ARFLAGS, since autoconf does not have a macro for it.
 dnl This allows people to set it when running configure or make
 test -n "$ARFLAGS" || ARFLAGS="cr"
 AC_PROG_RANLIB
+dnl Probe the actual compiler/archiver/indexer combination each configure,
+dnl rather than inheriting a cached success for another set of flags.
+AC_MSG_CHECKING([whether the selected archive tools create linkable libraries])
+if CC="$CC" CPPFLAGS="$CPPFLAGS" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
+   LIBS="$LIBS" AR="$AR" ARFLAGS="$ARFLAGS" RANLIB="$RANLIB" \
+   OBJEXT="$ac_objext" EXEEXT="$ac_exeext" \
+   "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-check-archive.sh" >&AS_MESSAGE_LOG_FD 2>&1; then
+  AC_MSG_RESULT([yes])
+else
+  whp_archive_status=$?
+  AC_MSG_RESULT([no])
+  if test "$whp_archive_status" -gt 128; then
+    exit "$whp_archive_status"
+  fi
+  AC_MSG_ERROR([cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log])
+fi
 AC_PROG_YACC
 AC_PROG_MAKE_SET
 

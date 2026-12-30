@@ -68,8 +68,10 @@ all: libtermcap.a
 
 libtermcap.a:	$(OBJECTS)
 	$(RM) -f $@
-	$(AR) $(ARFLAGS) $@ $(OBJECTS)
-	-test -n "$(RANLIB)" && $(RANLIB) $@
+	$(AR) $(ARFLAGS) $@ $(OBJECTS) || { status=$$?; $(RM) -f $@; exit $$status; }
+	@if test -n "$(RANLIB)"; then \
+	  $(RANLIB) $@ || { status=$$?; $(RM) -f $@; exit $$status; }; \
+	fi
 
 install:	
 
