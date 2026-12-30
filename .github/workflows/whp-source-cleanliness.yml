@@ -1,0 +1,33 @@
+name: WHP Bash source cleanliness
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.gitignore'
+      - 'lib/readline/doc/**'
+      - 'support/bashbug.sh*'
+      - 'Makefile.in'
+      - '.github/workflows/whp-source-cleanliness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-clean:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build and clean an in-tree source checkout
+        run: |
+          test ! -e support/bashbug.sh
+          ./configure --disable-nls --without-bash-malloc
+          make -j4 bash bashbug
+          ./bash --version
+          test -s support/bashbug.sh
+          test -s bashbug
+          make clean
+          test -z "$(git status --porcelain --untracked-files=normal)"
