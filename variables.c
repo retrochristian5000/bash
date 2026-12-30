@@ -425,14 +425,14 @@ initialize_shell_variables (char **env, int privmode)
 	  else
 	    free (temp_string);		/* parse_and_execute does this */
 
-	  if (temp_var = find_function (tname))
+	  if ((temp_var = find_function (tname)))
 	    {
 	      VSETATTR (temp_var, (att_exported|att_imported));
 	      array_needs_making = 1;
 	    }
 	  else
 	    {
-	      if (temp_var = bind_invalid_envvar (name, string, 0))
+	      if ((temp_var = bind_invalid_envvar (name, string, 0)))
 		{
 		  VSETATTR (temp_var, (att_exported | att_imported | att_invisible));
 		  array_needs_making = 1;
@@ -1946,7 +1946,7 @@ var_lookup (const char *name, VAR_CONTEXT *vcontext)
 
   v = (SHELL_VAR *)NULL;
   for (vc = vcontext; vc; vc = vc->down)
-    if (v = hash_lookup (name, vc->table))
+    if ((v = hash_lookup (name, vc->table)))
       break;
 
   return v;
@@ -3937,7 +3937,7 @@ delete_var (const char *name, VAR_CONTEXT *vc)
   VAR_CONTEXT *v;
 
   for (elt = (BUCKET_CONTENTS *)NULL, v = vc; v; v = v->down)
-    if (elt = hash_remove (name, v->table, 0))
+    if ((elt = hash_remove (name, v->table, 0)))
       break;
 
   if (elt == 0)
@@ -3964,7 +3964,7 @@ makunbound (const char *name, VAR_CONTEXT *vc)
   char *t;
 
   for (elt = (BUCKET_CONTENTS *)NULL, v = vc; v; v = v->down)
-    if (elt = hash_remove (name, v->table, 0))
+    if ((elt = hash_remove (name, v->table, 0)))
       break;
 
   if (elt == 0)
@@ -4855,7 +4855,7 @@ make_env_array_from_var_list (SHELL_VAR **vars)
 
   list = strvec_create ((1 + strvec_len ((char **)vars)));
 
-  for (i = 0, list_index = 0; var = vars[i]; i++)
+  for (i = 0, list_index = 0; (var = vars[i]); i++)
     {
 #if defined (__CYGWIN__)
       /* We don't use the exportstr stuff on Cygwin at all. */
@@ -5355,7 +5355,7 @@ pop_var_context (void)
       return;
     }
 
-  if (ret = vcxt->down)
+  if ((ret = vcxt->down))
     {
       ret->up = (VAR_CONTEXT *)NULL;
       shell_variables = ret;
@@ -6122,7 +6122,7 @@ sv_history_control (const char *name)
     return;
 
   tptr = 0;
-  while (val = extract_colon_unit (temp, &tptr))
+  while ((val = extract_colon_unit (temp, &tptr)))
     {
       if (STREQ (val, "ignorespace"))
 	history_control |= HC_IGNSPACE;
@@ -6169,7 +6169,7 @@ sv_histtimefmt (const char *name)
 {
   SHELL_VAR *v;
 
-  if (v = find_variable (name))
+  if ((v = find_variable (name)))
     {
       if (history_comment_char == 0)
 	history_comment_char = '#';

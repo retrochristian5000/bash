@@ -142,7 +142,7 @@ help_builtin (WORD_LIST *list)
 
       for (pass = 1, this_found = 0; pass < 3; pass++)
 	{
-	  for (i = 0; name = shell_builtins[i].name; i++)
+	  for (i = 0; (name = shell_builtins[i].name); i++)
 	    {
 	      QUIT;
 

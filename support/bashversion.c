@@ -64,7 +64,7 @@ main (int argc, char **argv)
   int opt, oflags;
   char dv[128], *rv;
 
-  if (progname = strrchr (argv[0], '/'))
+  if ((progname = strrchr (argv[0], '/')))
     progname++;
   else
     progname = argv[0];

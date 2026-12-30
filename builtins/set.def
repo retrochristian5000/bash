@@ -597,7 +597,7 @@ parse_shellopts (char *value)
   int vptr;
 
   vptr = 0;
-  while (vname = extract_colon_unit (value, &vptr))
+  while ((vname = extract_colon_unit (value, &vptr)))
     {
       set_minus_o_option (FLAG_ON, vname);
       free (vname);
@@ -722,7 +722,7 @@ set_builtin (WORD_LIST *list)
 
       if ((on_or_off = *arg) && (on_or_off == '-' || on_or_off == '+'))
 	{
-	  while (flag_name = *++arg)
+	  while ((flag_name = *++arg))
 	    {
 	      if (flag_name == '?')
 		{
@@ -954,7 +954,7 @@ unset_builtin (WORD_LIST *list)
 	      unset_array = 0;
 	    }
 #endif
-	  if (var = find_function (name))
+	  if ((var = find_function (name)))
 	    unset_function = 1;
 	}
 
@@ -1000,7 +1000,7 @@ unset_builtin (WORD_LIST *list)
 
 		  tname = savestring (nameref_cell (var));
 		  tem = 0;
-		  if (var = array_variable_part (tname, 0, &t, &len))
+		  if ((var = array_variable_part (tname, 0, &t, &len)))
 		    {
 		      /* change to what unbind_array_element now expects */
 		      if (t[len - 1] == ']')

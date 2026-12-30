@@ -2157,9 +2157,12 @@ skip_till_newline(char *c)
 {
 	int     lvl = 0;
 
-	while (*c && *c != '\n' || lvl > 0) {
+	/* A continued request cannot extend past the input terminator. */
+	while (*c && (*c != '\n' || lvl > 0)) {
 		if (*c == '\\') {
 			c++;
+			if (!*c)
+				break;
 			if (*c == '}')
 				lvl--;
 			else if (*c == '{')
@@ -2167,7 +2170,8 @@ skip_till_newline(char *c)
 		}
 		c++;
 	}
-	c++;
+	if (*c == '\n')
+		c++;
 	if (lvl < 0 && newline_for_fun) {
 		newline_for_fun = newline_for_fun + lvl;
 		if (newline_for_fun < 0)
@@ -3699,7 +3703,7 @@ scan_request(char *c)
 				for (i = words; i < 20; i++)
 					wordlist[i] = NULL;
 				deflen = strlen(owndef->st);
-				for (i = 0; owndef->st[deflen + 2 + i] = owndef->st[i]; i++);
+				for (i = 0; (owndef->st[deflen + 2 + i] = owndef->st[i]); i++);
 				oldargument = argument;
 				argument = wordlist;
 				onff = newline_for_fun;

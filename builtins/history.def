@@ -272,10 +272,12 @@ history_builtin (WORD_LIST *list)
   if (filename == 0 || *filename == 0)
     {
       if (interactive_shell == 0 || interactive)
-	if (list && filename == list->word->word)
-	  builtin_error (_("empty filename"));
-	else
-	  builtin_error (_("%s: parameter null or not set"), "HISTFILE");
+	{
+	  if (list && filename == list->word->word)
+	    builtin_error (_("empty filename"));
+	  else
+	    builtin_error (_("%s: parameter null or not set"), "HISTFILE");
+	}
       return (interactive ? EXECUTION_SUCCESS : EXECUTION_FAILURE);
     }
 

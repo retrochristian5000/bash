@@ -1412,7 +1412,7 @@ getint (int overflow_retval)
 
   errno = 0;
   ret = strtoimax (arg, &ep, 0);
-  if (overflow = (errno == ERANGE) || (ret < INT_MIN || ret > INT_MAX))
+  if ((overflow = (errno == ERANGE) || (ret < INT_MIN || ret > INT_MAX)))
     errno = ERANGE;	/* force errno */
 
   chk_converror (arg, ep);

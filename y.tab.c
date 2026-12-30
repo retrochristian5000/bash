@@ -7395,7 +7395,7 @@ cond_error (void)
     parser_error (cond_lineno, _("unexpected EOF while looking for `]]'"));
   else if (cond_token != COND_ERROR)
     {
-      if (etext = error_token_from_token (cond_token))
+      if ((etext = error_token_from_token (cond_token)))
 	{
 	  parser_error (cond_lineno, _("syntax error in conditional expression: unexpected token `%s'"), etext);
 	  free (etext);
@@ -7477,7 +7477,7 @@ cond_term (void)
 	{
 	  if (term)
 	    dispose_cond_node (term);		/* ( */
-	  if (etext = error_token_from_token (cond_token))
+	  if ((etext = error_token_from_token (cond_token)))
 	    {
 	      parser_error (lineno, _("unexpected token `%s', expected `)'"), etext);
 	      free (etext);
@@ -7511,7 +7511,7 @@ cond_term (void)
       else
 	{
 	  dispose_word (op);
-	  if (etext = error_token_from_token (tok))
+	  if ((etext = error_token_from_token (tok)))
 	    {
 	      parser_error (line_number, _("unexpected argument `%s' to conditional unary operator"), etext);
 	      free (etext);
@@ -7562,7 +7562,7 @@ cond_term (void)
 	}
       else
 	{
-	  if (etext = error_token_from_token (tok))
+	  if ((etext = error_token_from_token (tok)))
 	    {
 	      parser_error (line_number, _("unexpected token `%s', conditional binary operator expected"), etext);
 	      free (etext);
@@ -7595,7 +7595,7 @@ cond_term (void)
 	}
       else
 	{
-	  if (etext = error_token_from_token (tok))
+	  if ((etext = error_token_from_token (tok)))
 	    {
 	      parser_error (line_number, _("unexpected argument `%s' to conditional binary operator"), etext);
 	      free (etext);
@@ -7613,7 +7613,7 @@ cond_term (void)
     {
       if (tok < 256)
 	parser_error (line_number, _("unexpected token `%c' in conditional command"), tok);
-      else if (etext = error_token_from_token (tok))
+      else if ((etext = error_token_from_token (tok)))
 	{
 	  parser_error (line_number, _("unexpected token `%s' in conditional command"), etext);
 	  free (etext);
@@ -8666,7 +8666,7 @@ decode_prompt_string (char *string, int is_prompt)
   if (is_prompt)
     decoding_prompt = string;
 
-  while (c = *string++)
+  while ((c = *string++))
     {
       if (posixly_correct && c == '!')
 	{
@@ -9111,10 +9111,10 @@ error_token_from_token (int tok)
 {
   char *t;
 
-  if (t = find_token_in_alist (tok, word_token_alist, 0))
+  if ((t = find_token_in_alist (tok, word_token_alist, 0)))
     return t;
 
-  if (t = find_token_in_alist (tok, other_token_alist, 0))
+  if ((t = find_token_in_alist (tok, other_token_alist, 0)))
     return t;
 
   t = (char *)NULL;
@@ -9405,7 +9405,7 @@ parse_string_to_word_list (char *s, int flags, const char *whom)
 #endif
 
   push_stream (1);
-  if (ea = expanding_alias ())
+  if ((ea = expanding_alias ()))
     parser_save_alias ();
 
   /* WORD to avoid parsing reserved words as themselves and just parse them as

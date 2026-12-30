@@ -516,7 +516,7 @@ posix_cclass_only (char *pattern)
   enum char_class valid;
 
   p = pattern;
-  while (p = strchr (p, '['))
+  while ((p = strchr (p, '[')))
     {
       if (p[1] != ':')
 	{

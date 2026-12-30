@@ -729,7 +729,7 @@ hc_erasedups (char *line)
   int r;
 
   using_history ();
-  while (temp = previous_history ())
+  while ((temp = previous_history ()))
     {
       if (STREQ (temp->line, line))
 	{

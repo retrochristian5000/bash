@@ -114,7 +114,7 @@ sh_makepath (const char *path, const char *dir, int flags)
   if (s > xpath && s[-1] != '/')
     *r++ = '/';      
   s = xdir;
-  while (*r++ = *s++)
+  while ((*r++ = *s++))
     ;
   if (xpath != path && xpath != nullpath)
     free (xpath);

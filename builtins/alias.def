@@ -105,7 +105,7 @@ alias_builtin (WORD_LIST *list)
 
       any_failed = EXECUTION_SUCCESS;
       for (offset = 0; alias_list[offset]; offset++)
-	if (any_failed = print_alias (alias_list[offset], dflags) != EXECUTION_SUCCESS)
+	if ((any_failed = print_alias (alias_list[offset], dflags) != EXECUTION_SUCCESS))
 	  break;
 
       free (alias_list);	/* XXX - Do not free the strings. */

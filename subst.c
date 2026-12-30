@@ -815,7 +815,7 @@ string_extract (const char *string, size_t *sindex, const char *charlist, int fl
   slen = (locale_mb_cur_max > 1) ? strlen (string + *sindex) + *sindex : 0;
   i = *sindex;
   found = 0;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       if (c == '\\')
 	{
@@ -886,7 +886,7 @@ string_extract_double_quoted (const char *string, size_t *sindex, int flags)
 
   j = 0;
   i = *sindex;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       /* Process a character that was quoted by a backslash. */
       if (pass_next)
@@ -1037,7 +1037,7 @@ skip_double_quoted (const char *string, size_t slen, size_t sind, int flags)
 
   pass_next = backquote = 0;
   i = sind;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       if (pass_next)
 	{
@@ -1195,7 +1195,7 @@ string_extract_verbatim (const char *string, size_t slen, size_t *sindex, char *
 #if defined (HANDLE_MULTIBYTE)
   wcharlist = 0;
 #endif
-  while (c = string[i])
+  while ((c = string[i]))
     {
 #if defined (HANDLE_MULTIBYTE)
       size_t mblength;
@@ -1573,7 +1573,7 @@ extract_heredoc_dolbrace_string (const char *string, size_t *sindex, int quoted,
   dolbrace_state = DOLBRACE_QUOTE;
 
   i = *sindex;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       if (pass_character)
 	{
@@ -1864,7 +1864,7 @@ extract_dollar_brace_string (const char *string, size_t *sindex, int quoted, int
   slen = strlen (string + *sindex) + *sindex;
 
   i = *sindex;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       if (pass_character)
 	{
@@ -2116,7 +2116,7 @@ skip_matched_pair (const char *string, int start, int open, int close, int flags
   i = (flags & 2) ? start : start + 1;
   count = 1;
   pass_next = backq = 0;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       if (pass_next)
 	{
@@ -2235,7 +2235,7 @@ skip_to_delim (const char *string, int start, const char *delims, int flags)
 
   i = start;
   pass_next = backq = dquote = 0;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       /* If this is non-zero, we should not let quote characters be delimiters
 	 and the current character is a single or double quote.  We should not
@@ -2406,7 +2406,7 @@ skip_to_histexp (const char *string, int start, const char *delims, int flags)
 
   i = start;
   pass_next = backq = dquote = 0;
-  while (c = string[i])
+  while ((c = string[i]))
     {
       if (pass_next)
 	{
@@ -3612,7 +3612,7 @@ do \
 
 #if defined (ARRAY_VARS)
   /* could use strchr, since variable names can't yet contain multibyte characters */
-  if (t = mbschr (name, LBRACK))
+  if ((t = mbschr (name, LBRACK)))
     {
       if (assign_list)
 	{
@@ -4164,7 +4164,7 @@ expand_string_dollar_quote (const char *string, int flags)
   ret = xmalloc (retsize);
   retind = 0;
 
-  while (c = string[sindex])
+  while ((c = string[sindex]))
     {
       switch (c)
 	{
@@ -6923,7 +6923,7 @@ comsub_quote_string (char *string, int quoted, int flags)
   skip_ctlesc = ifs_cmap[CTLESC];
   skip_ctlnul = ifs_cmap[CTLNUL];
     
-  for (i = 0, ind = 0; c = string[i]; )
+  for (i = 0, ind = 0; (c = string[i]); )
     {
       if (comsub_shouldquote (c, quoted, flags, skip_ctlesc, skip_ctlnul))
         ret[ind++] = CTLESC;
@@ -6957,7 +6957,7 @@ function_substitute (char *string, int quoted, int flags)
   ARRAY *psa;
 #endif
 
-  if (valsub = (string && *string == '|'))
+  if ((valsub = (string && *string == '|')))
     string++;
 
   /* In the case of no command to run, just return NULL. */
@@ -7787,7 +7787,7 @@ expand_arrayref:
 	flush_eltstate (&es);
     }
 #endif
-  else if (var = find_variable (name))
+  else if ((var = find_variable (name)))
     {
       if (var_isset (var) && invisible_p (var) == 0)
 	{
@@ -7817,7 +7817,7 @@ expand_arrayref:
       else
 	temp = (char *)NULL;
     }
-  else if (var = find_variable_last_nameref (name, 0))
+  else if ((var = find_variable_last_nameref (name, 0)))
     {
       temp = nameref_cell (var);
 #if defined (ARRAY_VARS)
@@ -9173,7 +9173,7 @@ shouldexp_replacement (const char *s)
 
   sindex = 0;
   slen = STRLEN (s);
-  while (c = s[sindex])
+  while ((c = s[sindex]))
     {
       if (c == '\\')
 	{
@@ -9878,7 +9878,7 @@ parameter_brace_expand (char *string, size_t *indexp, int quoted, int pflags, in
 
   /* Find out what character ended the variable name.  Then
      do the appropriate thing. */
-  if (c = string[sindex])
+  if ((c = string[sindex]))
     sindex++;
 
   /* If c is followed by one of the valid parameter expansion
@@ -9888,7 +9888,7 @@ parameter_brace_expand (char *string, size_t *indexp, int quoted, int pflags, in
   if (c == ':' && VALID_PARAM_EXPAND_CHAR (string[sindex]))
     {
       check_nullness++;
-      if (c = string[sindex])
+      if ((c = string[sindex]))
 	sindex++;
     }
   else if (c == ':' && string[sindex] != RBRACE)
@@ -12227,7 +12227,7 @@ string_quote_removal (const char *string, int quoted)
 
   r = result_string = (char *)xmalloc (slen + 1);
 
-  for (dquote = sindex = 0; c = string[sindex];)
+  for (dquote = sindex = 0; (c = string[sindex]);)
     {
       switch (c)
 	{
@@ -12764,7 +12764,7 @@ brace_expand_word_list (WORD_LIST *tlist, int eflags)
 	      expansions[1] = NULL;
 	    }
 
-	  for (eindex = 0; temp_string = expansions[eindex]; eindex++)
+	  for (eindex = 0; (temp_string = expansions[eindex]); eindex++)
 	    {
 	      w = alloc_word_desc ();
 	      w->word = temp_string;

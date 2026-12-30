@@ -481,7 +481,7 @@ toggle_shopts (int mode, WORD_LIST *list, int quiet)
     }
 
   /* Don't set $BASHOPTS here if it hasn't already been initialized */
-  if (v = find_variable ("BASHOPTS"))
+  if ((v = find_variable ("BASHOPTS")))
     set_bashopts ();
   return (rval);
 }
@@ -879,7 +879,7 @@ parse_bashopts (char *value)
   int vptr, ind;
 
   vptr = 0;
-  while (vname = extract_colon_unit (value, &vptr))
+  while ((vname = extract_colon_unit (value, &vptr)))
     {
       ind = find_shopt (vname);
       if (ind >= 0)

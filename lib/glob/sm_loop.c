@@ -414,7 +414,7 @@ BRACKMATCH (CHAR *p, U_CHAR test, int flags)
      circumflex (`^') in its role in a `nonmatching list'.  A bracket
      expression starting with an unquoted circumflex character produces
      unspecified results.  This implementation treats the two identically. */
-  if (not = (*p == L('!') || *p == L('^')))
+  if ((not = (*p == L('!') || *p == L('^'))))
     ++p;
 
   c = *p++;
@@ -684,7 +684,7 @@ PATSCAN (CHAR *string, CHAR *end, INT delim,  int flags)
   if (string == end)
     return (NULL);
 
-  for (s = string; c = *s; s++)
+  for (s = string; (c = *s); s++)
     {
       if (s >= end)
 	return (s);
@@ -895,7 +895,7 @@ fprintf(stderr, "extmatch: flags = %d\n", flags);
 	    {
 	      pnext = PATSCAN (psub, pe, L('|'), flags);
 	      /* If one of the patterns matches, just bail immediately. */
-	      if (m1 = (GMATCH (s, srest, psub, pnext - 1, NULL, flags) == 0))
+	      if ((m1 = (GMATCH (s, srest, psub, pnext - 1, NULL, flags) == 0)))
 		break;
 	      if (pnext == prest)
 		break;

@@ -464,7 +464,7 @@ declare_internal (WORD_LIST *list, int local_var)
       /* Can't define functions using assignment statements */
       if (offset && (flags_on & att_function))	/* declare -f [-rix] foo=bar */
 	{
-	  if (var = find_function (name))
+	  if ((var = find_function (name)))
 	    offset = 0;
 	  else
 	    {
@@ -590,7 +590,7 @@ restart_new_var_name:
       var_exists = array_exists = creating_array = 0;
       compound_array_assign = simple_array_assign = 0;
       array_subscript_assignment = 0;
-      if (t = strchr (name, '['))	/* ] */
+      if ((t = strchr (name, '[')))	/* ] */
 	{
 	  /* If offset != 0 we have already validated any array reference
 	     because assignment() calls skipsubscript() */

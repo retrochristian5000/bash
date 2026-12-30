@@ -806,7 +806,7 @@ snarf_hosts_from_file (const char *filename)
   if (file == 0)
     return;
 
-  while (temp = fgets (buffer, 255, file))
+  while ((temp = fgets (buffer, 255, file)))
     {
       /* Skip to first character. */
       for (i = 0; buffer[i] && cr_whitespace (buffer[i]); i++)
@@ -1723,7 +1723,7 @@ attempt_shell_completion (const char *text, int start, int end)
 	  n = find_cmd_name (s, &s1, &e1);
 	  s = e1 + 1;
 	}
-      while (was_assignment = assignment (n, 0));
+      while ((was_assignment = assignment (n, 0)));
       s = s1;		/* reset to index where name begins */
 
       /* s == index of where command name begins (reset above)
@@ -2259,7 +2259,7 @@ globword:
 	    }
 	}
 
-      while (val = glob_matches[local_index++])
+      while ((val = glob_matches[local_index++]))
         {
 	  if (executable_or_directory (val))
 	    {
@@ -2685,7 +2685,7 @@ bash_servicename_completion_function (const char *text, int state)
       setservent (0);
     }
 
-  while (srvent = getservent ())
+  while ((srvent = getservent ()))
     {
       afound = 0;
       if (snamelen == 0 || (STREQN (sname, srvent->s_name, snamelen)))
@@ -2739,7 +2739,7 @@ bash_groupname_completion_function (const char *text, int state)
       setgrent ();
     }
 
-  while (grent = getgrent ())
+  while ((grent = getgrent ()))
     {
       if (gnamelen == 0 || (STREQN (gname, grent->gr_name, gnamelen)))
         break;
@@ -3522,9 +3522,9 @@ bash_filename_stat_hook (char **dirname)
 
   local_dirname = *dirname;
   should_expand_dirname = return_value = 0;
-  if (t = mbschr (local_dirname, '$'))
+  if ((t = mbschr (local_dirname, '$')))
     should_expand_dirname = '$';
-  else if (t = mbschr (local_dirname, '`'))	/* XXX */
+  else if ((t = mbschr (local_dirname, '`')))	/* XXX */
     should_expand_dirname = '`';
 
   if (should_expand_dirname && directory_exists (local_dirname, 0))
@@ -4300,7 +4300,7 @@ bash_check_expchar (char *dirname, int need_closer, int *nextp, int *closerp)
   int ret, n, c;
 
   ret = n = c = 0;
-  if (t = mbschr (dirname, '$'))
+  if ((t = mbschr (dirname, '$')))
     {
       ret = '$';
       n = t[1];
@@ -4359,7 +4359,7 @@ set_filename_quote_chars (int expchar, int nextch, int closer)
     {
       i = strlen (default_filename_quote_characters);
       custom_filename_quote_characters = xrealloc (custom_filename_quote_characters, i+1);
-      for (i = j = 0; c = default_filename_quote_characters[i]; i++)
+      for (i = j = 0; (c = default_filename_quote_characters[i]); i++)
 	{
 	  if (c == expchar || c == nextch || c == closer)
 	    continue;
@@ -4821,7 +4821,7 @@ isolate_sequence (char *string, int ind, int need_dquote, int *startp)
   if (startp)
     *startp = delim ? ++i : i;
 
-  for (passc = 0; c = string[i]; i++)
+  for (passc = 0; (c = string[i]); i++)
     {
       if (passc)
 	{

@@ -223,7 +223,7 @@ extglob_skipname (char *pat, char *dname, int flags)
   nullpat = pe >= (pat + 2) && pe[-2] == '(' && pe[-1] == ')';
 
   /* check every subpattern */
-  while (t = glob_patscan (pp, pe, '|', 0))
+  while ((t = glob_patscan (pp, pe, '|', 0)))
     {
       /* If T == PE and *T == 0 (&& PE[-1] == RPAREN), we have hit the end
 	 of a pattern with no trailing characters. */
@@ -360,7 +360,7 @@ wextglob_skipname (wchar_t *pat, wchar_t *dname, int flags)
   nullpat = pe >= (pat + 2) && pe[-2] == L'(' && pe[-1] == L')';
 
   /* check every subpattern */
-  while (t = glob_patscan_wc (pp, pe, '|', 0))
+  while ((t = glob_patscan_wc (pp, pe, '|', 0)))
     {
       n = t[-1];	/* ( */
       if (wextglob_pattern_p (pp) && n == L')')		/* nested extglob? */

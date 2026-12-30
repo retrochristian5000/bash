@@ -1497,7 +1497,7 @@ redir_varvalue (REDIRECT *redir)
   w = redir->redirector.filename->word;		/* shorthand */
   /* XXX - handle set -u here? */
 #if defined (ARRAY_VARS)
-  if (vr = valid_array_reference (w, 0))
+  if ((vr = valid_array_reference (w, 0)))
     {
       v = array_variable_part (w, 0, &sub, &len);
     }
@@ -1512,7 +1512,7 @@ redir_varvalue (REDIRECT *redir)
 	  if (v && nameref_p (v))
 	    {
 	      w = nameref_cell (v);
-	      if (vr = valid_array_reference (w, 0))
+	      if ((vr = valid_array_reference (w, 0)))
 		v = array_variable_part (w, 0, &sub, &len);
 	      else
 	        v = find_variable (w);

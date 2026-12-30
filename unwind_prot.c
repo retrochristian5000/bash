@@ -229,7 +229,7 @@ unwind_frame_discard_internal (char *tag)
   int found;
 
   found = 0;
-  while (elt = unwind_protect_list)
+  while ((elt = unwind_protect_list))
     {
       unwind_protect_list = unwind_protect_list->head.next;
       if (elt->head.cleanup == 0 && (STREQ (elt->arg.v, tag)))
@@ -264,7 +264,7 @@ unwind_frame_run_internal (char *tag)
   int found;
 
   found = 0;
-  while (elt = unwind_protect_list)
+  while ((elt = unwind_protect_list))
     {
       unwind_protect_list = elt->head.next;
 

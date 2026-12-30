@@ -360,7 +360,7 @@ dyn_load_builtin (WORD_LIST *list, int flags, char *filename)
   handle = 0;
   if (absolute_program (filename))
     handle = dlopen (filename, DLFLAGS);
-  else if (loadables_path = path_value ("BASH_LOADABLES_PATH", 1))
+  else if ((loadables_path = path_value ("BASH_LOADABLES_PATH", 1)))
     {
       /* If we have a loadables path, don't fall back to the current directory. */
       load_path = find_in_path (filename, loadables_path, FS_NODIRS|FS_EXEC_PREFERRED);

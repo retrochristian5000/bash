@@ -74,7 +74,7 @@ unquoted_glob_pattern_p (char *string)
   open = 0;
   send = string + strlen (string);
 
-  while (c = *string++)
+  while ((c = *string++))
     {
       switch (c)
 	{
@@ -661,7 +661,7 @@ setup_ignore_patterns (struct ignorevar *ivp)
 
   numitems = maxitems = ptr = 0;
 
-  while (colon_bit = split_ignorespec (this_ignoreval, &ptr))
+  while ((colon_bit = split_ignorespec (this_ignoreval, &ptr)))
     {
       if (numitems + 1 >= maxitems)
 	{

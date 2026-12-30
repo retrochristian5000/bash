@@ -298,7 +298,7 @@ save_bash_trapsig (void)
 {
   char *ret;
 
-  if (ret = get_string_value ("BASH_TRAPSIG"))
+  if ((ret = get_string_value ("BASH_TRAPSIG")))
     ret = savestring (ret);
   return ret;
 }

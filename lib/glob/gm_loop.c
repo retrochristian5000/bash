@@ -77,7 +77,7 @@ MATCHLEN (CHAR *pat, size_t max)
     return (0);
 
   matlen = in_cclass = in_collsym = in_equiv = 0;
-  while (c = *pat++)
+  while ((c = *pat++))
     {
       switch (c)
 	{

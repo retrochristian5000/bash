@@ -83,7 +83,7 @@ sh_regmatch (const char *string, const char *pattern, int flags, char **errbuf)
   rflags |= REG_NOSUB;
 #endif
 
-  if (reg_err = regcomp (&regex, pattern, rflags))
+  if ((reg_err = regcomp (&regex, pattern, rflags)))
     {
       if (errbuf)
 	*errbuf = strregerror (reg_err, &regex);

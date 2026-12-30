@@ -501,7 +501,7 @@ assignment (const char *string, int flags)
 #endif
     return (0);
 
-  while (c = string[indx])
+  while ((c = string[indx]))
     {
       /* The following is safe.  Note that '=' at the start of a word
 	 is not an assignment statement. */

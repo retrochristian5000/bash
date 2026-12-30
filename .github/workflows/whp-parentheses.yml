@@ -1,0 +1,48 @@
+name: WHP Bash precedence warnings
+on:
+  push:
+    branches: [master]
+    paths:
+      - '**.c'
+      - '**.h'
+      - 'parse.y'
+      - 'builtins/*.def'
+      - 'tests/whp-parentheses.py'
+      - '.github/workflows/whp-parentheses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  precedence:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            cc: gcc
+          - os: macos-15
+            cc: clang
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build without precedence warnings
+        run: |
+          mkdir build
+          cd build
+          ../configure --without-bash-malloc --disable-nls
+          make -j4 CFLAGS="-O0 -Werror=parentheses"
+          make -j4 CFLAGS="-O0 -Werror=parentheses" recho zecho printenv xcase
+      - name: Check manpage parser termination
+        run: python3 tests/whp-parentheses.py
+      - name: Check shell parser and builtin regressions
+        working-directory: tests
+        run: |
+          export THIS_SH="$PWD/../build/bash" BASH_TSTOUT="$RUNNER_TEMP/bash-test.out"
+          export TMPDIR="$RUNNER_TEMP" BUILD_DIR="$PWD/../build"
+          export PATH="$BUILD_DIR:$PATH"
+          for test in alias cond braces globstar extglob heredoc builtins attr set-e set-x; do
+            sh "run-$test"
+          done
