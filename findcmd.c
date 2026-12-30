@@ -113,7 +113,7 @@ int
 file_status (const char *name)
 {
   struct stat finfo;
-  int r;
+  int r, exec_type;
 
   /* Determine whether this file exists or not. */
   if (stat (name, &finfo) < 0)
@@ -137,6 +137,12 @@ file_status (const char *name)
     return (FS_EXISTS|FS_DIRECTORY);
 
   r = FS_EXISTS;
+  /* X_OK alone can succeed on a FIFO or socket, neither of which can
+     be executed.  Keep their readability information for other callers. */
+  exec_type = S_ISREG (finfo.st_mode);
+#if defined (__MVS__) && defined (S_ISEXTL)
+  exec_type |= S_ISEXTL (finfo.st_mode, finfo.st_genvalue) != 0;
+#endif
 
 #if defined (HAVE_EACCESS) || \
     (defined (HAVE_FACCESSAT) && defined (AT_EACCESS) && defined (AT_FDCWD))
@@ -149,7 +155,7 @@ file_status (const char *name)
 #  else
 #    define COMMAND_ACCESS(name, mode) faccessat (AT_FDCWD, name, mode, AT_EACCESS)
 #  endif
-  if (exec_name_should_ignore (name) == 0 && COMMAND_ACCESS (name, X_OK) == 0)
+  if (exec_type && exec_name_should_ignore (name) == 0 && COMMAND_ACCESS (name, X_OK) == 0)
     r |= FS_EXECABLE;
   if (COMMAND_ACCESS (name, R_OK) == 0)
     r |= FS_READABLE;
@@ -160,7 +166,7 @@ file_status (const char *name)
   /* We have to use access(2) to determine access because AFS does not
      support Unix file system semantics.  This may produce wrong
      answers for non-AFS files when ruid != euid.  I hate AFS. */
-  if (exec_name_should_ignore (name) == 0 && access (name, X_OK) == 0)
+  if (exec_type && exec_name_should_ignore (name) == 0 && access (name, X_OK) == 0)
     r |= FS_EXECABLE;
   if (access (name, R_OK) == 0)
     r |= FS_READABLE;
@@ -177,7 +183,7 @@ file_status (const char *name)
   if (current_user.euid == (uid_t)0)
     {
       r |= FS_READABLE;
-      if (exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXUGO))
+      if (exec_type && exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXUGO))
 	r |= FS_EXECABLE;
       return r;
     }
@@ -185,7 +191,7 @@ file_status (const char *name)
   /* If we are the owner of the file, the owner bits apply. */
   if (current_user.euid == finfo.st_uid)
     {
-      if (exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXUSR))
+      if (exec_type && exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXUSR))
 	r |= FS_EXECABLE;
       if (finfo.st_mode & S_IRUSR)
 	r |= FS_READABLE;
@@ -194,7 +200,7 @@ file_status (const char *name)
   /* If we are in the owning group, the group permissions apply. */
   else if (group_member (finfo.st_gid))
     {
-      if (exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXGRP))
+      if (exec_type && exec_name_should_ignore (name) == 0 && (finfo.st_mode & S_IXGRP))
 	r |= FS_EXECABLE;
       if (finfo.st_mode & S_IRGRP)
 	r |= FS_READABLE;
@@ -203,7 +209,7 @@ file_status (const char *name)
   /* Else we check whether `others' have permission to execute the file */
   else
     {
-      if (exec_name_should_ignore (name) == 0 && finfo.st_mode & S_IXOTH)
+      if (exec_type && exec_name_should_ignore (name) == 0 && finfo.st_mode & S_IXOTH)
 	r |= FS_EXECABLE;
       if (finfo.st_mode & S_IROTH)
 	r |= FS_READABLE;
@@ -344,6 +350,29 @@ get_next_path_element (char *path_list, int *path_index_pointer)
   return (path);
 }
 
+/* Return a cached command, applying the same validation policy for
+   execution and command descriptions.  Explicit hash-table inspection
+   continues to use phash_search directly. */
+char *
+find_hashed_command (const char *pathname)
+{
+  char *hashed_file;
+  int st;
+
+  hashed_file = phash_search (pathname);
+  if (hashed_file && (posixly_correct || check_hashed_filenames))
+    {
+      st = file_status (hashed_file);
+      if ((st & (FS_EXISTS|FS_EXECABLE)) != (FS_EXISTS|FS_EXECABLE))
+	{
+	  phash_remove (pathname);
+	  free (hashed_file);
+	  hashed_file = (char *)NULL;
+	}
+    }
+  return (hashed_file);
+}
+
 /* Look for PATHNAME in $PATH.  Returns either the hashed command
    corresponding to PATHNAME or the first instance of PATHNAME found
    in $PATH.  If (FLAGS&CMDSRCH_HASH) is non-zero, insert the instance of
@@ -369,22 +398,7 @@ search_for_command (const char *pathname, int flags)
      that is already completely specified or if we're using a command-
      specific value for PATH. */
   if (temp_path == 0 && (flags & CMDSRCH_STDPATH) == 0 && absolute_program (pathname) == 0)
-    hashed_file = phash_search (pathname);
-
-  /* If a command found in the hash table no longer exists, we need to
-     look for it in $PATH.  Thank you Posix.2.  This forces us to stat
-     every command found in the hash table. */
-
-  if (hashed_file && (posixly_correct || check_hashed_filenames))
-    {
-      st = file_status (hashed_file);
-      if ((st & (FS_EXISTS|FS_EXECABLE)) != (FS_EXISTS|FS_EXECABLE))
-	{
-	  phash_remove (pathname);
-	  free (hashed_file);
-	  hashed_file = (char *)NULL;
-	}
-    }
+    hashed_file = find_hashed_command (pathname);
 
   if (hashed_file)
     command = hashed_file;
@@ -407,29 +421,18 @@ search_for_command (const char *pathname, int flags)
 
       command = find_user_command_in_path (pathname, path_list, FS_EXEC_PREFERRED|FS_NODIRS, &st);
 
-      if (command && hashing_enabled && temp_path == 0 && (flags & CMDSRCH_HASH))
+      /* The standard PATH and temporary PATH must not poison the normal
+         command cache.  Non-executable fallback files are retained for
+         execution diagnostics, but never entered as successful lookups. */
+      if (command && hashing_enabled && temp_path == 0 &&
+          (flags & CMDSRCH_STDPATH) == 0 && (flags & CMDSRCH_HASH))
 	{
-	  /* If we found the full pathname the same as the command name, the
-	     command probably doesn't exist.  Don't put it into the hash
-	     table unless it's an executable file in the current directory. */
-	  if (STREQ (command, pathname))
+	  if (STREQ (command, pathname) && path_list == 0)
 	    {
-	      if (path_list == 0)
-		{
-		  dot_found_in_search = 1;
-		  st = file_status (pathname);
-		}
-	      if (st & FS_EXECABLE)
-	        phash_insert ((char *)pathname, command, dot_found_in_search, 1);
+	      dot_found_in_search = 1;
+	      st = file_status (pathname);
 	    }
-	  /* If we're in posix mode, don't add files without the execute bit
-	     to the hash table. */
-	  else if (posixly_correct || check_hashed_filenames)
-	    {
-	      if (st & FS_EXECABLE)
-	        phash_insert ((char *)pathname, command, dot_found_in_search, 1);
-	    }
-	  else
+	  if (st & FS_EXECABLE)
 	    phash_insert ((char *)pathname, command, dot_found_in_search, 1);
 	}
 
@@ -567,7 +570,8 @@ find_in_path_element (const char *name, char *path, int flags, size_t name_len, 
   if (rflagsp)
     *rflagsp = status;
 
-  if ((status & FS_EXISTS) == 0)
+  if ((status & FS_EXISTS) == 0 ||
+      ((flags & FS_NODIRS) && (status & FS_DIRECTORY)))
     {
       free (full_path);
       return ((char *)NULL);

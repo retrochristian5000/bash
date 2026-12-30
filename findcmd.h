@@ -37,6 +37,7 @@ extern char *find_in_path (const char *, char *, int);
 extern char *find_path_file (const char *);
 extern char *path_value (const char *, int);
 extern char *search_for_command (const char *, int);
+extern char *find_hashed_command (const char *);
 extern char *user_command_matches (const char *, int, int);
 extern void setup_exec_ignore (const char *);
 

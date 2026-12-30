@@ -5801,11 +5801,7 @@ execute_disk_command (WORD_LIST *words, REDIRECT *redirects, char *command_line,
     }
 #endif /* RESTRICTED_SHELL */
 
-  /* If we want to change this so `command -p' (CMD_STDPATH) does not insert
-     any pathname it finds into the hash table, it should read
-     command = search_for_command (pathname, stdpath ? CMDSRCH_STDPATH : CMDSRCH_HASH);
-  */
-  command = search_for_command (pathname, CMDSRCH_HASH|(stdpath ? CMDSRCH_STDPATH : 0));
+  command = search_for_command (pathname, stdpath ? CMDSRCH_STDPATH : CMDSRCH_HASH);
   QUIT;
 
   if (command)

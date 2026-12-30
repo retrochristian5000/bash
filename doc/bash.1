@@ -11879,8 +11879,8 @@ This option is only used by interactive shells.
 .TP 8
 .B checkhash
 If set, \fBbash\fP checks that a command found in the hash
-table exists before trying to execute it.
-If a hashed command no longer exists, \fBbash\fP performs a normal path search.
+table still exists and is executable before executing or describing it.
+If the entry is no longer usable, \fBbash\fP performs a normal path search.
 .TP 8
 .B checkjobs
 If set, \fBbash\fP lists the status of any stopped and running jobs before
@@ -12695,7 +12695,9 @@ can be supplied to restrict the output to executable files.
 when using
 .B \-a
 with
-.BR \-p ,
+.B \-p
+or
+.BR \-P ,
 and only performs a
 .SM
 .B PATH

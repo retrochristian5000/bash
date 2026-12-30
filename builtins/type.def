@@ -212,7 +212,7 @@ describe_command (char *command, int dflags)
 {
   int found, i, found_file, f, all, skipbuiltin;
   char *full_path, *x, *pathlist;
-  SHELL_VAR *func;
+  SHELL_VAR *func, *path;
 #if defined (ALIAS)
   alias_t *alias;
 #endif
@@ -346,11 +346,14 @@ describe_command (char *command, int dflags)
 	}
     }
 
-  /* If the user isn't doing "-a", then we might care about
-     whether the file is present in our hash table. */
-  if (all == 0 || (dflags & CDESC_FORCE_PATH))
+  /* A complete enumeration, a standard PATH search, or a temporary
+     PATH must not report an entry from the normal command cache. */
+  path = find_variable_tempenv ("PATH");
+  if (all == 0 && (dflags & CDESC_STDPATH) == 0 &&
+      absolute_program (command) == 0 &&
+      (path == 0 || tempvar_p (path) == 0))
     {
-      if ((full_path = phash_search (command)))
+      if ((full_path = find_hashed_command (command)))
 	{
 	  if (dflags & CDESC_TYPE)
 	    puts ("file");
@@ -371,43 +374,39 @@ describe_command (char *command, int dflags)
       if (dflags & CDESC_STDPATH)	/* command -p, all cannot be non-zero */
 	{
 	  pathlist = conf_standard_path ();
-	  full_path = find_in_path (command, pathlist, FS_EXEC_PREFERRED|FS_NODIRS);
+	  full_path = find_in_path (command, pathlist, FS_EXEC_ONLY|FS_NODIRS);
 	  free (pathlist);
 	  /* Will only go through this once, since all == 0 if STDPATH set */
 	}
       else if (all == 0)
 	full_path = find_user_command (command);
       else
-	full_path = user_command_matches (command, FS_EXEC_ONLY, found_file);	/* XXX - should that be FS_EXEC_PREFERRED? */
+	full_path = user_command_matches (command, FS_EXEC_ONLY, found_file);
 
       if (full_path == 0)
 	break;
 
-      /* If we found the command as itself by looking through $PATH, it
-	 probably doesn't exist.  Check whether or not the command is an
-	 executable file.  If it's not, don't report a match.  This is
-	 the default posix mode behavior */
-      /* This code path isn't executed any more as of 3/2023. */
-      if (STREQ (full_path, command) || posixly_correct)
-	{
-	  f = file_status (full_path);
-	  if ((f & FS_EXECABLE) == 0)
-	    {
-	      free (full_path);
-	      full_path = (char *)NULL;
-	      if (all == 0)
-		break;
-	    }
-	  else if (ABSPATH (full_path))
-	    ;	/* placeholder; don't need to do anything yet */
-	  else if (dflags & (CDESC_REUSABLE|CDESC_PATH_ONLY|CDESC_SHORTDESC))
-	    {
-	      f = MP_DOCWD | ((dflags & CDESC_ABSPATH) ? MP_RMDOT : 0);
-	      x = sh_makepath ((char *)NULL, full_path, f);
-	      free (full_path);
-	      full_path = x;
-	    }
-	}
+      /* A disk-file description requires an executable.  The execution
+         search may return a non-executable file for error reporting. */
+      f = file_status (full_path);
+      if ((f & FS_EXECABLE) == 0)
+        {
+          free (full_path);
+          if (all == 0)
+            break;
+          found_file++;
+          continue;
+        }
+
+      if ((STREQ (full_path, command) || posixly_correct) &&
+          ABSPATH (full_path) == 0 &&
+          (dflags & (CDESC_REUSABLE|CDESC_PATH_ONLY|CDESC_SHORTDESC)))
+        {
+          f = MP_DOCWD | ((dflags & CDESC_ABSPATH) ? MP_RMDOT : 0);
+          x = sh_makepath ((char *)NULL, full_path, f);
+          free (full_path);
+          full_path = x;
+        }
       /* If we require a full path and don't have one, make one */
       else if ((dflags & CDESC_ABSPATH) && ABSPATH (full_path) == 0)
 	{
