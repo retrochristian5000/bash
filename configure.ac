@@ -725,7 +725,23 @@ AC_PROG_INSTALL
 AC_ARG_VAR([AR], [host static library archiver])
 AC_ARG_VAR([ARFLAGS], [flags for host static library creation])
 AC_ARG_VAR([RANLIB], [host archive indexer])
-AC_CHECK_TOOL(AR, ar)
+dnl An explicit executable may contain spaces. Escape it before tool
+dnl discovery so the probe, gettext recheck and Make recipes agree.
+dnl Leave command strings (including wrappers and RANLIB=:) intact.
+whp_archive_command ()
+{
+  case "$1" in
+    /*)
+      if test -f "$1" && test -x "$1"; then
+        printf '%s\n' "$1" | LC_ALL=C sed 's/[[^a-zA-Z0-9_./+-]]/\\&/g'
+        return
+      fi ;;
+  esac
+  printf '%s\n' "$1"
+}
+AR=$(whp_archive_command "$AR")
+RANLIB=$(whp_archive_command "$RANLIB")
+AC_CHECK_TOOL([AR], [ar])
 dnl Set default for ARFLAGS, since autoconf does not have a macro for it.
 dnl This allows people to set it when running configure or make
 test -n "$ARFLAGS" || ARFLAGS="cr"

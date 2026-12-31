@@ -2,6 +2,7 @@
 """Exercise the real archive probe and generated Makefile failure handling."""
 import os
 import pathlib
+import shlex
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,34 @@ def run(args, *, cwd, env=None, good=True):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     assert (result.returncode == 0) == good, (args, result.returncode, result.stdout)
     return result.stdout
+
+
+def check_tool_paths(root, ar, ranlib):
+    tools = root / "native tools (host)"
+    tools.mkdir()
+    log = root / "archive.log"
+    for name, command in (("ar", ar), ("ranlib", ranlib)):
+        wrapper = tools / name
+        wrapper.write_text(
+            f'#!/bin/sh\necho {name} >> {shlex.quote(str(log))}\n'
+            f'exec {shlex.quote(command)} "$@"\n')
+        wrapper.chmod(0o755)
+
+    build = root / "path-build"
+    build.mkdir()
+    env = dict(os.environ, AR=str(tools / "ar"), ARFLAGS="cr",
+               RANLIB=str(tools / "ranlib"))
+    configure = ["sh", str(ROOT / "configure"), "-C", "--disable-nls",
+                 "--without-bash-malloc"]
+    run(configure, cwd=build, env=env)
+    log.unlink()
+    # Cached tool discovery must still run the archive probe.
+    run(configure, cwd=build, env=env)
+    assert log.read_text().splitlines() == ["ar", "ranlib"]
+    log.unlink()
+    run(["make", "pathnames.h"], cwd=build)
+    run(["make", "libglob.a"], cwd=build / "lib/glob")
+    assert log.read_text().splitlines() == ["ar", "ranlib"]
 
 
 def main():
@@ -53,6 +82,8 @@ def main():
                         env=dict(os.environ, AR=ar, ARFLAGS='t', RANLIB=ranlib),
                         good=False)
         assert 'cannot create and link a static library with AR=' in configure
+
+        check_tool_paths(root, ar, ranlib)
 
         # A failed indexer must fail the real archive target and remove
         # the partial output, so a second make cannot skip the repair.

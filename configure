@@ -6181,6 +6181,19 @@ test -z "$INSTALL_DATA" && INSTALL_DATA='${INSTALL} -m 644'
 
 
 
+whp_archive_command ()
+{
+  case "$1" in
+    /*)
+      if test -f "$1" && test -x "$1"; then
+        printf '%s\n' "$1" | LC_ALL=C sed 's/[^a-zA-Z0-9_./+-]/\\&/g'
+        return
+      fi ;;
+  esac
+  printf '%s\n' "$1"
+}
+AR=$(whp_archive_command "$AR")
+RANLIB=$(whp_archive_command "$RANLIB")
 if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}ar", so it can be a program name with args.
 set dummy ${ac_tool_prefix}ar; ac_word=$2
@@ -9437,8 +9450,8 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
         LIBS=$save_LIBS
         test $gl_pthread_api = yes && break
       done
-      echo "$as_me:9440: gl_pthread_api=$gl_pthread_api" >&5
-      echo "$as_me:9441: LIBPTHREAD=$LIBPTHREAD" >&5
+      echo "$as_me:9453: gl_pthread_api=$gl_pthread_api" >&5
+      echo "$as_me:9454: LIBPTHREAD=$LIBPTHREAD" >&5
 
       gl_pthread_in_glibc=no
       # On Linux with glibc >= 2.34, libc contains the fully functional
@@ -9464,7 +9477,7 @@ rm -rf conftest*
 
           ;;
       esac
-      echo "$as_me:9467: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
+      echo "$as_me:9480: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
 
       # Test for libpthread by looking for pthread_kill. (Not pthread_self,
       # since it is defined as a macro on OSF/1.)
@@ -9642,7 +9655,7 @@ fi
 
         fi
       fi
-      echo "$as_me:9645: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
+      echo "$as_me:9658: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
     fi
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether POSIX threads API is available" >&5
 printf %s "checking whether POSIX threads API is available... " >&6; }
@@ -9889,8 +9902,8 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
         LIBS=$save_LIBS
         test $gl_pthread_api = yes && break
       done
-      echo "$as_me:9892: gl_pthread_api=$gl_pthread_api" >&5
-      echo "$as_me:9893: LIBPTHREAD=$LIBPTHREAD" >&5
+      echo "$as_me:9905: gl_pthread_api=$gl_pthread_api" >&5
+      echo "$as_me:9906: LIBPTHREAD=$LIBPTHREAD" >&5
 
       gl_pthread_in_glibc=no
       # On Linux with glibc >= 2.34, libc contains the fully functional
@@ -9916,7 +9929,7 @@ rm -rf conftest*
 
           ;;
       esac
-      echo "$as_me:9919: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
+      echo "$as_me:9932: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
 
       # Test for libpthread by looking for pthread_kill. (Not pthread_self,
       # since it is defined as a macro on OSF/1.)
@@ -10094,7 +10107,7 @@ fi
 
         fi
       fi
-      echo "$as_me:10097: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
+      echo "$as_me:10110: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
     fi
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether POSIX threads API is available" >&5
 printf %s "checking whether POSIX threads API is available... " >&6; }
