@@ -4,6 +4,7 @@
 case ${2-} in
   object) kind=01000000 ;;
   executable) kind=02000000 ;;
+  dylib) kind=06000000 ;;
   *) exit 1 ;;
 esac
 header=$(LC_ALL=C od -An -tx1 -N16 "$1" | tr -d '[:space:]')

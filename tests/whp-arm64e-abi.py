@@ -17,7 +17,7 @@ class Arm64eABI(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mach.o"
             for capability in range(256):
-                for kind, filetype in (("object", 1), ("executable", 2)):
+                for kind, filetype in (("object", 1), ("executable", 2), ("dylib", 6)):
                     path.write_bytes(struct.pack("<IIII", 0xFEEDFACF,
                                                  0x0100000C,
                                                  capability << 24 | 2,
@@ -119,6 +119,19 @@ os.execvp("cc", ["cc", *args])
                           result.stdout)
             self.assertIn("arm64e link did not produce an arm64e Mach-O executable",
                           result.stdout)
+
+    def test_cached_arm64e_c_abi_is_64_bit(self):
+        # Exercise the actual generated configure branch independently of
+        # target hardware; this cached full-ABI value is used by gettext.
+        with tempfile.TemporaryDirectory() as directory:
+            env = dict(os.environ, CC="cc", gl_cv_host_cpu_c_abi="arm64e")
+            env.pop("gl_cv_host_cpu_c_abi_32bit", None)
+            result = subprocess.run(
+                ["sh", ROOT / "configure", "--disable-nls",
+                 "--without-bash-malloc"], cwd=directory, env=env,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("checking 32-bit host C ABI... no", result.stdout)
 
     def test_native_build_tools_keep_their_explicit_flags(self):
         with tempfile.TemporaryDirectory() as directory:

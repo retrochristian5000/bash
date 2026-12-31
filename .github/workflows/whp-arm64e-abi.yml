@@ -9,6 +9,7 @@ on:
       - 'support/config.guess'
       - 'support/whp-bootstrap-shell.zsh'
       - 'support/whp-arm64e-macho.sh'
+      - 'm4/host-cpu-c-abi.m4'
       - 'tests/whp-arm64e-abi.py'
       - '.github/workflows/whp-arm64e-abi.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'support/config.guess'
       - 'support/whp-bootstrap-shell.zsh'
       - 'support/whp-arm64e-macho.sh'
+      - 'm4/host-cpu-c-abi.m4'
       - 'tests/whp-arm64e-abi.py'
       - '.github/workflows/whp-arm64e-abi.yml'
   workflow_dispatch:
@@ -30,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -53,6 +55,54 @@ jobs:
           make -s -f Makefile -f whp-check-shell.mk whp-check-shell
           make -j4 bash
           sh ../tests/whp-posix-fd.sh "$PWD/bash"
+      - name: Distinguish real ARM64e launch from Mach-O format
+        if: runner.os == 'macOS'
+        id: launch
+        shell: bash
+        run: |
+          set -eu
+          sw_vers
+          uname -a
+          xcode-select -p
+          clang --version
+          xcrun --find ld
+          xcrun ld -v 2>&1 || :
+          mkdir launch-control
+          printf 'int main(void) { return 0; }\n' > launch-control/main.c
+          root_shell="$PWD/support/whp-bootstrap-shell.zsh"
+          e_status=0
+          for arch in arm64 arm64e; do
+            clang -arch "$arch" -c launch-control/main.c -o "launch-control/$arch.o"
+            clang -arch "$arch" "launch-control/$arch.o" -o "launch-control/$arch"
+            otool -hv "launch-control/$arch.o" "launch-control/$arch"
+            od -An -tx1 -N16 "launch-control/$arch"
+            if [ "$arch" = arm64e ]; then
+              sh support/whp-arm64e-macho.sh "launch-control/$arch.o" object
+              sh support/whp-arm64e-macho.sh "launch-control/$arch" executable
+            else
+              test "$(lipo -archs "launch-control/$arch")" = arm64
+            fi
+            system_status=0
+            wrapper_status=0
+            /bin/sh -c 'exec "$1"' launch "$PWD/launch-control/$arch" || system_status=$?
+            "$root_shell" -c 'exec "$1"' launch "$PWD/launch-control/$arch" || wrapper_status=$?
+            printf '%s: sh=%s zsh-wrapper=%s\n' "$arch" "$system_status" "$wrapper_status"
+            test "$system_status" = "$wrapper_status"
+            if [ "$arch" = arm64 ]; then
+              test "$system_status" = 0
+            else
+              e_status=$system_status
+            fi
+          done
+          if [ "$e_status" = 0 ]; then
+            echo "runnable=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ matrix.os }}" = macos-15 ]; then
+            echo "::notice::ARM64e compile/link passed; this macOS 15 runner cannot launch the trivial executable (status $e_status). Runtime coverage remains required on macOS 26."
+            echo "runnable=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Required macOS 26 ARM64e launch failed (status $e_status); not falling back to ARM64"
+            exit 1
+          fi
       - name: Reject an ARM64e compile with a plain ARM64 linker
         if: runner.os == 'macOS'
         run: |
@@ -70,7 +120,7 @@ jobs:
           cat configure.out
           grep -F 'arm64e link did not produce an arm64e Mach-O executable' configure.out
       - name: Build and exercise actual ARM64e Bash
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && steps.launch.outputs.runnable == 'true'
         run: |
           mkdir build
           cd build
@@ -79,7 +129,7 @@ jobs:
           CONFIG_SHELL="$root_shell" SHELL="$root_shell" \
             CC=clang CFLAGS="-arch arm64e" LDFLAGS="-arch arm64e" \
             "$root_shell" ../configure --build="$target" --host="$target" \
-              --disable-nls --without-bash-malloc
+              --disable-nls --without-bash-malloc || { status=$?; cat config.log; exit "$status"; }
           grep -Fx "SHELL = $root_shell" Makefile
           printf 'whp-check-shell:\n\t@test -n "$$ZSH_VERSION" && words="one two"; set -- $$words; test "$$#" = 2\n' > whp-check-shell.mk
           make -s -f Makefile -f whp-check-shell.mk whp-check-shell
@@ -87,3 +137,17 @@ jobs:
           sh ../support/whp-arm64e-macho.sh bash executable
           ./bash -c 'case "$MACHTYPE" in arm64e-apple-darwin*) ;; *) exit 1;; esac; f() { printf "%s\n" "$(echo arm64e)"; }; f | grep -x arm64e'
           sh ../tests/whp-posix-fd.sh "$PWD/bash"
+          # Exercise signed function pointers and nested non-local returns,
+          # not just the Mach-O subtype and a simple command.
+          make -C examples/loadables hello
+          sh ../support/whp-arm64e-macho.sh examples/loadables/hello dylib
+          ./bash --noprofile --norc -c '
+            set -e
+            inner() { return 7; }
+            outer() { local n=0; inner || n=$?; test "$n" = 7; return 9; }
+            code=0; outer || code=$?; test "$code" = 9
+            trap "true" USR1; kill -USR1 "$$"; trap - USR1
+            enable -f ./examples/loadables/hello hello
+            hello
+            enable -d hello
+          '

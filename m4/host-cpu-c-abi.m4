@@ -96,6 +96,7 @@ AC_DEFUN([gl_HOST_CPU_C_ABI],
          # Assume arm with EABI.
          # On arm64 systems, the C compiler may be generating code in one of
          # these ABIs:
+         # - Apple arm64e pointer-authentication ABI: arm64e.
          # - aarch64 instruction set, 64-bit pointers, 64-bit 'long': arm64.
          # - aarch64 instruction set, 32-bit pointers, 32-bit 'long': arm64-ilp32.
          # - 32-bit instruction set, 32-bit pointers, 32-bit 'long': arm or armhf.
@@ -109,14 +110,23 @@ AC_DEFUN([gl_HOST_CPU_C_ABI],
               ]])],
            [AC_COMPILE_IFELSE(
               [AC_LANG_SOURCE(
-                [[#if defined __ILP32__ || defined _ILP32
+                [[#if defined __APPLE__ && defined __MACH__ && defined __arm64e__
                    int ok;
                   #else
                    error fail
                   #endif
                 ]])],
-              [gl_cv_host_cpu_c_abi=arm64-ilp32],
-              [gl_cv_host_cpu_c_abi=arm64])],
+              [gl_cv_host_cpu_c_abi=arm64e],
+              [AC_COMPILE_IFELSE(
+                 [AC_LANG_SOURCE(
+                   [[#if defined __ILP32__ || defined _ILP32
+                      int ok;
+                     #else
+                      error fail
+                     #endif
+                   ]])],
+                 [gl_cv_host_cpu_c_abi=arm64-ilp32],
+                 [gl_cv_host_cpu_c_abi=arm64])])],
            [# Don't distinguish little-endian and big-endian arm, since they
             # don't require different machine code for simple operations and
             # since the user can distinguish them through the preprocessor
@@ -325,6 +335,8 @@ AC_DEFUN([gl_HOST_CPU_C_ABI],
 
   dnl In most cases, $HOST_CPU and $HOST_CPU_C_ABI are the same.
   HOST_CPU=`echo "$gl_cv_host_cpu_c_abi" | sed -e 's/-.*//'`
+  # The CPU is shared with ARM64; the Apple C ABI is distinct.
+  case "$HOST_CPU" in arm64e) HOST_CPU=arm64 ;; esac
   HOST_CPU_C_ABI="$gl_cv_host_cpu_c_abi"
   AC_SUBST([HOST_CPU])
   AC_SUBST([HOST_CPU_C_ABI])
@@ -365,6 +377,9 @@ EOF
 #endif
 #ifndef __arm64__
 #undef __arm64__
+#endif
+#ifndef __arm64e__
+#undef __arm64e__
 #endif
 #ifndef __hppa__
 #undef __hppa__
@@ -467,7 +482,7 @@ AC_DEFUN([gl_HOST_CPU_C_ABI_32BIT],
        case "$gl_cv_host_cpu_c_abi" in
          i386 | x86_64-x32 | arm | armhf | arm64-ilp32 | hppa | ia64-ilp32 | mips | mipsn32 | powerpc | riscv*-ilp32* | s390 | sparc)
            gl_cv_host_cpu_c_abi_32bit=yes ;;
-         x86_64 | alpha | arm64 | hppa64 | ia64 | mips64 | powerpc64 | powerpc64-elfv2 | riscv*-lp64* | s390x | sparc64 )
+         x86_64 | alpha | arm64 | arm64e | hppa64 | ia64 | mips64 | powerpc64 | powerpc64-elfv2 | riscv*-lp64* | s390x | sparc64 )
            gl_cv_host_cpu_c_abi_32bit=no ;;
          *)
            gl_cv_host_cpu_c_abi_32bit=unknown ;;
