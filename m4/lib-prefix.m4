@@ -201,20 +201,19 @@ AC_DEFUN([AC_LIB_PREPARE_MULTILIB],
     # Use 'expr', not 'test', to compare the values of func_elfclass, because on
     # Solaris 11 OpenIndiana and Solaris 11 OmniOS, the result is 001 or 002,
     # not 1 or 2.
-changequote(,)dnl
     case $HOST_CPU_C_ABI_32BIT in
       yes)
         # 32-bit ABI.
         acl_is_expected_elfclass ()
         {
-          expr "`func_elfclass | sed -e 's/[ 	]//g'`" = 1 > /dev/null
+          expr "`func_elfclass | sed -e 's/[[ 	]]//g'`" = 1 > /dev/null
         }
         ;;
       no)
         # 64-bit ABI.
         acl_is_expected_elfclass ()
         {
-          expr "`func_elfclass | sed -e 's/[ 	]//g'`" = 2 > /dev/null
+          expr "`func_elfclass | sed -e 's/[[ 	]]//g'`" = 2 > /dev/null
         }
         ;;
       *)
@@ -225,7 +224,6 @@ changequote(,)dnl
         }
         ;;
     esac
-changequote([,])dnl
   else
     acl_is_expected_elfclass ()
     {
@@ -315,9 +313,7 @@ changequote([,])dnl
     ])
   dnl Decompose acl_cv_libdirstems into acl_libdirstem, acl_libdirstem2, and
   dnl acl_libdirstem3.
-changequote(,)dnl
   acl_libdirstem=`echo "$acl_cv_libdirstems" | sed -e 's/,.*//'`
-  acl_libdirstem2=`echo "$acl_cv_libdirstems" | sed -e 's/^[^,]*,//' -e 's/,.*//'`
-  acl_libdirstem3=`echo "$acl_cv_libdirstems" | sed -e 's/^[^,]*,[^,]*,//' -e 's/,.*//'`
-changequote([,])dnl
+  acl_libdirstem2=`echo "$acl_cv_libdirstems" | sed -e 's/^[[^,]]*,//' -e 's/,.*//'`
+  acl_libdirstem3=`echo "$acl_cv_libdirstems" | sed -e 's/^[[^,]]*,[[^,]]*,//' -e 's/,.*//'`
 ])

@@ -54,9 +54,7 @@ AC_DEFUN([gl_HOST_CPU_C_ABI],
   AC_CACHE_CHECK([host CPU and C ABI], [gl_cv_host_cpu_c_abi],
     [case "$host_cpu" in
 
-changequote(,)dnl
-       i[34567]86 )
-changequote([,])dnl
+       i[[34567]]86 )
          gl_cv_host_cpu_c_abi=i386
          ;;
 
@@ -90,9 +88,7 @@ changequote([,])dnl
            [gl_cv_host_cpu_c_abi=i386])
          ;;
 
-changequote(,)dnl
-       alphaev[4-8] | alphaev56 | alphapca5[67] | alphaev6[78] )
-changequote([,])dnl
+       alphaev[[4-8]] | alphaev56 | alphapca5[[67]] | alphaev6[[78]] )
          gl_cv_host_cpu_c_abi=alpha
          ;;
 
@@ -134,8 +130,8 @@ changequote([,])dnl
             # __ARM_PCS_VFP (for the second case), but older GCC does not.
             echo 'double ddd; void func (double dd) { ddd = dd; }' > conftest.c
             # Look for a reference to the register d0 in the .s file.
-            AC_TRY_COMMAND(${CC-cc} $CFLAGS $CPPFLAGS $gl_c_asm_opt conftest.c) >/dev/null 2>&1
-            if LC_ALL=C grep 'd0,' conftest.$gl_asmext >/dev/null; then
+            if AC_RUN_LOG([${CC-cc} $CFLAGS $CPPFLAGS $gl_c_asm_opt conftest.c]) &&
+               LC_ALL=C grep 'd0,' conftest.$gl_asmext >/dev/null; then
               gl_cv_host_cpu_c_abi=armhf
             else
               gl_cv_host_cpu_c_abi=arm
@@ -493,23 +489,19 @@ AC_DEFUN([gl_HOST_CPU_C_ABI_32BIT],
          | nios2 | nios2eb | nios2el \
          | or1k* \
          | or32 \
-         | sh | sh[1234] | sh[1234]e[lb] \
+         | sh | sh[[1234]] | sh[[1234]]e[[lb]] \
          | tic6x \
          | xtensa* )
            gl_cv_host_cpu_c_abi_32bit=yes
            ;;
 
          # CPUs that only support a 64-bit ABI.
-changequote(,)dnl
-         alpha | alphaev[4-8] | alphaev56 | alphapca5[67] | alphaev6[78] \
+         alpha | alphaev[[4-8]] | alphaev56 | alphapca5[[67]] | alphaev6[[78]] \
          | mmix )
-changequote([,])dnl
            gl_cv_host_cpu_c_abi_32bit=no
            ;;
 
-changequote(,)dnl
-         i[34567]86 )
-changequote([,])dnl
+         i[[34567]]86 )
            gl_cv_host_cpu_c_abi_32bit=yes
            ;;
 

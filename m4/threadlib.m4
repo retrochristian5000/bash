@@ -441,7 +441,6 @@ AS_HELP_STRING([--disable-threads], [build without multithread safety])]),
     [if test -n "$gl_use_threads_default"; then
        gl_use_threads="$gl_use_threads_default"
      else
-changequote(,)dnl
        case "$host_os" in
          dnl Disable multithreading by default on OSF/1, because it interferes
          dnl with fork()/exec(): When msgexec is linked with -lpthread, its
@@ -452,7 +451,7 @@ changequote(,)dnl
          dnl <https://cygwin.com/ml/cygwin/2009-08/msg00283.html>.
          cygwin*)
                case `uname -r` in
-                 1.[0-5].*) gl_use_threads=no ;;
+                 1.[[0-5]].*) gl_use_threads=no ;;
                  *)         gl_use_threads=yes ;;
                esac
                ;;
@@ -466,7 +465,6 @@ changequote(,)dnl
                ;;
          *)    gl_use_threads=yes ;;
        esac
-changequote([,])dnl
      fi
     ])
   if test "$gl_use_threads" = yes \

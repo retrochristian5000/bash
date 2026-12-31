@@ -11,7 +11,7 @@ dnl Check for <inttypes.h>.  This is separated out so that it can be
 dnl AC_REQUIREd.
 dnl
 dnl BASH_HEADER_INTTYPES
-AC_DEFUN(BASH_HEADER_INTTYPES,
+AC_DEFUN([BASH_HEADER_INTTYPES],
 [
  AC_CHECK_HEADERS(inttypes.h)
 ])
@@ -23,7 +23,7 @@ dnl
 dnl Require a complete, usable type rather than a matching token in preprocessed text.
 dnl 
 dnl BASH_CHECK_TYPE(TYPE, HEADERS, DEFAULT[, VALUE-IF-FOUND])
-AC_DEFUN(BASH_CHECK_TYPE,
+AC_DEFUN([BASH_CHECK_TYPE],
 [
 AC_REQUIRE([BASH_HEADER_INTTYPES])
 AC_MSG_CHECKING(for $1)
@@ -45,11 +45,9 @@ $2
 ]], [[$1 bash_type_probe; (void) sizeof bash_type_probe;]])],
  [bash_cv_type_compiles_$1=yes], [bash_cv_type_compiles_$1=no])])
 AC_MSG_RESULT($bash_cv_type_compiles_$1)
-ifelse($#, 4, [if test $bash_cv_type_compiles_$1 = yes; then
-	AC_DEFINE($4)
-	fi])
+m4_ifval([$4], [AS_VAR_IF([bash_cv_type_compiles_$1], [yes], [AC_DEFINE([$4])])])
 if test $bash_cv_type_compiles_$1 = no; then
-  AC_DEFINE_UNQUOTED($1, $3)
+  AC_DEFINE_UNQUOTED([$1], [$3])
 fi
 ])
 
@@ -59,13 +57,13 @@ dnl
 dnl Check for a declaration of FUNC in stdlib.h and inttypes.h like
 dnl AC_CHECK_DECL
 dnl
-AC_DEFUN(BASH_CHECK_DECL,
+AC_DEFUN([BASH_CHECK_DECL],
 [
 AC_REQUIRE([BASH_HEADER_INTTYPES])
 AC_CHECK_DECLS([$1])
 ])
 
-AC_DEFUN(BASH_DECL_PRINTF,
+AC_DEFUN([BASH_DECL_PRINTF],
 [AC_MSG_CHECKING(for declaration of printf in <stdio.h>)
 AC_CACHE_VAL(bash_cv_printf_declared,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -89,7 +87,7 @@ AC_DEFINE(PRINTF_DECLARED)
 fi
 ])
 
-AC_DEFUN(BASH_DECL_SBRK,
+AC_DEFUN([BASH_DECL_SBRK],
 [AC_MSG_CHECKING(for declaration of sbrk in <unistd.h>)
 AC_CACHE_VAL(bash_cv_sbrk_declared,
 [AC_EGREP_HEADER(sbrk, unistd.h,
@@ -103,7 +101,7 @@ fi
 dnl
 dnl Check for sys_siglist[] or _sys_siglist[]
 dnl
-AC_DEFUN(BASH_DECL_UNDER_SYS_SIGLIST,
+AC_DEFUN([BASH_DECL_UNDER_SYS_SIGLIST],
 [AC_MSG_CHECKING([for _sys_siglist in signal.h or unistd.h])
 AC_CACHE_VAL(bash_cv_decl_under_sys_siglist,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -120,7 +118,7 @@ AC_DEFINE(UNDER_SYS_SIGLIST_DECLARED)
 fi
 ])
 
-AC_DEFUN(BASH_UNDER_SYS_SIGLIST,
+AC_DEFUN([BASH_UNDER_SYS_SIGLIST],
 [AC_REQUIRE([BASH_DECL_UNDER_SYS_SIGLIST])
 AC_MSG_CHECKING([for _sys_siglist in system C library])
 AC_CACHE_VAL(bash_cv_under_sys_siglist,
@@ -162,7 +160,7 @@ AC_DEFUN([BASH_DECL_SYS_SIGLIST],
 ])
 ])
 
-AC_DEFUN(BASH_SYS_SIGLIST,
+AC_DEFUN([BASH_SYS_SIGLIST],
 [AC_REQUIRE([BASH_DECL_SYS_SIGLIST])
 AC_MSG_CHECKING([for sys_siglist in system C library])
 AC_CACHE_VAL(bash_cv_sys_siglist,
@@ -194,7 +192,7 @@ fi
 
 dnl Check for the various permutations of sys_siglist and make sure we
 dnl compile in siglist.o if they're not defined
-AC_DEFUN(BASH_CHECK_SYS_SIGLIST, [
+AC_DEFUN([BASH_CHECK_SYS_SIGLIST], [
 AC_REQUIRE([BASH_SYS_SIGLIST])
 AC_REQUIRE([BASH_DECL_UNDER_SYS_SIGLIST])
 AC_REQUIRE([BASH_FUNC_STRSIGNAL])
@@ -207,7 +205,7 @@ AC_SUBST([SIGLIST_O])
 ])
 
 dnl Check for sys_errlist[] and sys_nerr, check for declaration
-AC_DEFUN(BASH_SYS_ERRLIST,
+AC_DEFUN([BASH_SYS_ERRLIST],
 [AC_MSG_CHECKING([for sys_errlist and sys_nerr])
 AC_CACHE_VAL(bash_cv_sys_errlist_link,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -231,7 +229,7 @@ fi
 dnl
 dnl Check if dup2() does not clear the close on exec flag
 dnl
-AC_DEFUN(BASH_FUNC_DUP2_CLOEXEC_CHECK,
+AC_DEFUN([BASH_FUNC_DUP2_CLOEXEC_CHECK],
 [AC_MSG_CHECKING(if dup2 fails to clear the close-on-exec flag)
 AC_CACHE_VAL(bash_cv_dup2_broken,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -265,7 +263,7 @@ AC_DEFINE(DUP2_BROKEN)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_STRSIGNAL,
+AC_DEFUN([BASH_FUNC_STRSIGNAL],
 [AC_MSG_CHECKING([for the existence of strsignal])
 AC_CACHE_VAL(bash_cv_have_strsignal,
 [AC_LINK_IFELSE(
@@ -281,7 +279,7 @@ fi
 ])
 
 dnl Check to see if opendir will open non-directories (not a nice thing)
-AC_DEFUN(BASH_FUNC_OPENDIR_CHECK,
+AC_DEFUN([BASH_FUNC_OPENDIR_CHECK],
 [AC_REQUIRE([AC_HEADER_DIRENT])dnl
 AC_MSG_CHECKING(if opendir() opens non-directories)
 AC_CACHE_VAL(bash_cv_opendir_not_robust,
@@ -339,178 +337,102 @@ AC_DEFINE(OPENDIR_NOT_ROBUST)
 fi
 ])
 
-dnl
-dnl A signed 16-bit integer quantity
-dnl
-AC_DEFUN(BASH_TYPE_BITS16_T,
-[
-if test "$ac_cv_sizeof_short" = 2; then
-  AC_CHECK_TYPE(bits16_t, short)
-elif test "$ac_cv_sizeof_char" = 2; then
-  AC_CHECK_TYPE(bits16_t, char)
-else
-  AC_CHECK_TYPE(bits16_t, short)
-fi
-])
+dnl Check the native type once before choosing its fallback.
+AC_DEFUN([BASH_TYPE_BITS16_T],
+[AC_CHECK_TYPE([bits16_t], [], [
+  AS_IF([test "$ac_cv_sizeof_short" != 2 && test "$ac_cv_sizeof_char" = 2],
+    [AC_DEFINE([bits16_t], [char])],
+    [AC_DEFINE([bits16_t], [short])])
+])])
 
-dnl
-dnl An unsigned 16-bit integer quantity
-dnl
-AC_DEFUN(BASH_TYPE_U_BITS16_T,
-[
-if test "$ac_cv_sizeof_short" = 2; then
-  AC_CHECK_TYPE(u_bits16_t, unsigned short)
-elif test "$ac_cv_sizeof_char" = 2; then
-  AC_CHECK_TYPE(u_bits16_t, unsigned char)
-else
-  AC_CHECK_TYPE(u_bits16_t, unsigned short)
-fi
-])
+AC_DEFUN([BASH_TYPE_U_BITS16_T],
+[AC_CHECK_TYPE([u_bits16_t], [], [
+  AS_IF([test "$ac_cv_sizeof_short" != 2 && test "$ac_cv_sizeof_char" = 2],
+    [AC_DEFINE([u_bits16_t], [unsigned char])],
+    [AC_DEFINE([u_bits16_t], [unsigned short])])
+])])
 
-dnl
-dnl A signed 32-bit integer quantity
-dnl
-AC_DEFUN(BASH_TYPE_BITS32_T,
-[
-if test "$ac_cv_sizeof_int" = 4; then
-  AC_CHECK_TYPE(bits32_t, int)
-elif test "$ac_cv_sizeof_long" = 4; then
-  AC_CHECK_TYPE(bits32_t, long)
-else
-  AC_CHECK_TYPE(bits32_t, int)
-fi
-])
+AC_DEFUN([BASH_TYPE_BITS32_T],
+[AC_CHECK_TYPE([bits32_t], [], [
+  AS_IF([test "$ac_cv_sizeof_int" != 4 && test "$ac_cv_sizeof_long" = 4],
+    [AC_DEFINE([bits32_t], [long])],
+    [AC_DEFINE([bits32_t], [int])])
+])])
 
-dnl
-dnl An unsigned 32-bit integer quantity
-dnl
-AC_DEFUN(BASH_TYPE_U_BITS32_T,
-[
-if test "$ac_cv_sizeof_int" = 4; then
-  AC_CHECK_TYPE(u_bits32_t, unsigned int)
-elif test "$ac_cv_sizeof_long" = 4; then
-  AC_CHECK_TYPE(u_bits32_t, unsigned long)
-else
-  AC_CHECK_TYPE(u_bits32_t, unsigned int)
-fi
-])
+AC_DEFUN([BASH_TYPE_U_BITS32_T],
+[AC_CHECK_TYPE([u_bits32_t], [], [
+  AS_IF([test "$ac_cv_sizeof_int" != 4 && test "$ac_cv_sizeof_long" = 4],
+    [AC_DEFINE([u_bits32_t], [unsigned long])],
+    [AC_DEFINE([u_bits32_t], [unsigned int])])
+])])
 
-AC_DEFUN(BASH_TYPE_PTRDIFF_T,
-[
-if test "$ac_cv_sizeof_int" = "$ac_cv_sizeof_char_p"; then
-  AC_CHECK_TYPE(ptrdiff_t, int)
-elif test "$ac_cv_sizeof_long" = "$ac_cv_sizeof_char_p"; then
-  AC_CHECK_TYPE(ptrdiff_t, long)
-elif test "$ac_cv_type_long_long" = yes && test "$ac_cv_sizeof_long_long" = "$ac_cv_sizeof_char_p"; then
-  AC_CHECK_TYPE(ptrdiff_t, [long long])
-else
-  AC_CHECK_TYPE(ptrdiff_t, int)
-fi
-])
+AC_DEFUN([BASH_TYPE_PTRDIFF_T],
+[AC_CHECK_TYPE([ptrdiff_t], [], [
+  AS_IF([test "$ac_cv_sizeof_int" = "$ac_cv_sizeof_char_p"],
+    [AC_DEFINE([ptrdiff_t], [int])],
+    [test "$ac_cv_sizeof_long" = "$ac_cv_sizeof_char_p"],
+    [AC_DEFINE([ptrdiff_t], [long])],
+    [test "$ac_cv_type_long_long_int" = yes && test "$ac_cv_sizeof_long_long" = "$ac_cv_sizeof_char_p"],
+    [AC_DEFINE([ptrdiff_t], [long long])],
+    [AC_DEFINE([ptrdiff_t], [int])])
+])])
 
-dnl
-dnl A signed 64-bit quantity
-dnl
-AC_DEFUN(BASH_TYPE_BITS64_T,
-[
-if test "$ac_cv_sizeof_char_p" = 8; then
-  AC_CHECK_TYPE(bits64_t, char *)
-elif test "$ac_cv_sizeof_double" = 8; then
-  AC_CHECK_TYPE(bits64_t, double)
-elif test -n "$ac_cv_type_long_long" && test "$ac_cv_sizeof_long_long" = 8; then
-  AC_CHECK_TYPE(bits64_t, [long long])
-elif test "$ac_cv_sizeof_long" = 8; then
-  AC_CHECK_TYPE(bits64_t, long)
-else
-  AC_CHECK_TYPE(bits64_t, double)
-fi
-])
+dnl Preserve the allocator's pointer and double alignment preferences.
+AC_DEFUN([BASH_TYPE_BITS64_T],
+[AC_CHECK_TYPE([bits64_t], [], [
+  AS_IF([test "$ac_cv_sizeof_char_p" = 8],
+    [AC_DEFINE([bits64_t], [char *])],
+    [test "$ac_cv_sizeof_double" = 8],
+    [AC_DEFINE([bits64_t], [double])],
+    [test "$ac_cv_type_long_long_int" = yes && test "$ac_cv_sizeof_long_long" = 8],
+    [AC_DEFINE([bits64_t], [long long])],
+    [test "$ac_cv_sizeof_long" = 8],
+    [AC_DEFINE([bits64_t], [long])],
+    [AC_DEFINE([bits64_t], [double])])
+])])
 
-AC_DEFUN(BASH_SIZEOF_RLIMIT,
-[AC_MSG_CHECKING(for size of struct rlimit fields)
-AC_CACHE_VAL(bash_cv_sizeof_rlim_cur,
-[AC_RUN_IFELSE([AC_LANG_SOURCE([[
+dnl Compute target sizes even when configure cannot run target programs.
+AC_DEFUN([BASH_SIZEOF_RLIMIT],
+[AC_CACHE_CHECK([for size of struct rlimit fields], [bash_cv_rlim_cur_size],
+  [AC_COMPUTE_INT([bash_cv_rlim_cur_size], [sizeof (((struct rlimit *) 0)->rlim_cur)],
+    [[#include <sys/types.h>
 #ifdef HAVE_SYS_TIME_H
-#include <sys/time.h>
+# include <sys/time.h>
 #endif
-#include <stdlib.h>
-#include <sys/resource.h>
-int
-main()
-{
-struct rlimit r;
-exit(sizeof (r.rlim_cur));
-}
-]])], [bash_cv_sizeof_rlim_cur=$?], [bash_cv_sizeof_rlim_cur=$?],
-	[AC_MSG_WARN(cannot check size of rlimit fields if cross compiling -- defaulting to long)
-	 bash_cv_sizeof_rlim_cur=$ac_cv_sizeof_long]
-)])
-AC_MSG_RESULT($bash_cv_sizeof_rlim_cur)
-])
+#include <sys/resource.h>]], [bash_cv_rlim_cur_size=0])])])
 
-AC_DEFUN(BASH_SIZEOF_QUAD_T,
-[AC_MSG_CHECKING(for size of quad_t)
-AC_CACHE_VAL(bash_cv_sizeof_quad_t,
-[AC_RUN_IFELSE([AC_LANG_SOURCE([[
+AC_DEFUN([BASH_SIZEOF_QUAD_T],
+[AC_CACHE_CHECK([for size of quad_t], [bash_cv_quad_t_size],
+  [AS_IF([test "$ac_cv_type_quad_t" = yes],
+    [AC_COMPUTE_INT([bash_cv_quad_t_size], [sizeof (quad_t)],
+      [AC_INCLUDES_DEFAULT], [bash_cv_quad_t_size=0])],
+    [bash_cv_quad_t_size=0])])])
+
+dnl Prefer the POSIX type. Keep explicit type overrides in cross-build caches.
+AC_DEFUN([BASH_TYPE_RLIMIT],
+[AC_CACHE_CHECK([for type of struct rlimit fields], [bash_cv_type_rlimit],
+  [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <sys/types.h>
-#include <stdlib.h>
-#if HAVE_INTTYPES_H
-#include <inttypes.h>
+#ifdef HAVE_SYS_TIME_H
+# include <sys/time.h>
 #endif
-#if HAVE_STDINT_H
-#include <stdint.h>
-#endif
-
-int
-main()
-{
-#if HAVE_QUAD_T
-quad_t x;
-exit(sizeof (x));
-#else
-exit (0);
-#endif
-}
-]])], [bash_cv_sizeof_quad_t=$?], [bash_cv_sizeof_quad_t=$?],
-	[AC_MSG_WARN(cannot check size of quad_t if cross compiling -- defaulting to 0)
-	 bash_cv_sizeof_quad_t=0]
-)])
-AC_MSG_RESULT($bash_cv_sizeof_quad_t)
-])
-
-dnl
-dnl Type of struct rlimit fields: updated to check POSIX rlim_t and
-dnl if it doesn't exist determine the best guess based on sizeof(r.rlim_cur)
-dnl
-AC_DEFUN(BASH_TYPE_RLIMIT,
-[AC_MSG_CHECKING(for type of struct rlimit fields)
-AC_CACHE_VAL(bash_cv_type_rlimit,
-[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
-#include <sys/types.h>
-#include <sys/resource.h>]],
-[[rlim_t xxx;]]
-)],
-	[bash_cv_type_rlimit=rlim_t], [
-BASH_SIZEOF_RLIMIT
-BASH_SIZEOF_QUAD_T
-if test $bash_cv_sizeof_rlim_cur = $ac_cv_sizeof_long; then
-  bash_cv_type_rlimit='unsigned long'
-elif test $bash_cv_sizeof_rlim_cur = $ac_cv_sizeof_long_long; then
-  bash_cv_type_rlimit='unsigned long long'
-elif test $bash_cv_sizeof_rlim_cur = $ac_cv_sizeof_int; then
-  bash_cv_type_rlimit='unsigned int'
-elif test $bash_cv_sizeof_rlim_cur = $bash_cv_sizeof_quad_t; then
-  bash_cv_type_rlimit='quad_t'
-else
-  bash_cv_type_rlimit='unsigned long'
-fi
-]
-)])
-AC_MSG_RESULT($bash_cv_type_rlimit)
+#include <sys/resource.h>]], [[(void) sizeof (rlim_t);]])],
+    [bash_cv_type_rlimit=rlim_t], [
+      BASH_SIZEOF_RLIMIT
+      AS_IF([test "$bash_cv_rlim_cur_size" = 0 || test "$bash_cv_rlim_cur_size" = "$ac_cv_sizeof_long"],
+        [bash_cv_type_rlimit='unsigned long'],
+        [test "$bash_cv_rlim_cur_size" = "$ac_cv_sizeof_long_long"],
+        [bash_cv_type_rlimit='unsigned long long'],
+        [test "$bash_cv_rlim_cur_size" = "$ac_cv_sizeof_int"],
+        [bash_cv_type_rlimit='unsigned int'],
+        [BASH_SIZEOF_QUAD_T
+         AS_IF([test "$bash_cv_rlim_cur_size" = "$bash_cv_quad_t_size"],
+           [bash_cv_type_rlimit=quad_t], [bash_cv_type_rlimit='unsigned long'])])
+    ])])
 AC_DEFINE_UNQUOTED([RLIMTYPE], [$bash_cv_type_rlimit])
 ])
 
-AC_DEFUN(BASH_TYPE_SIG_ATOMIC_T,
+AC_DEFUN([BASH_TYPE_SIG_ATOMIC_T],
 [AC_CACHE_CHECK([for sig_atomic_t in signal.h], ac_cv_have_sig_atomic_t,
 [AC_LINK_IFELSE(
 	[AC_LANG_PROGRAM(
@@ -523,7 +445,7 @@ then
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_LSTAT,
+AC_DEFUN([BASH_FUNC_LSTAT],
 [dnl Cannot use AC_CHECK_FUNCS(lstat) because Linux defines lstat() as an
 dnl inline function in <sys/stat.h>.
 AC_CACHE_CHECK([for lstat], bash_cv_func_lstat,
@@ -539,7 +461,7 @@ if test $bash_cv_func_lstat = yes; then
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_INET_ATON,
+AC_DEFUN([BASH_FUNC_INET_ATON],
 [
 AC_CACHE_CHECK([for inet_aton], bash_cv_func_inet_aton,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -555,7 +477,7 @@ else
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_GETENV,
+AC_DEFUN([BASH_FUNC_GETENV],
 [AC_MSG_CHECKING(to see if getenv can be redefined)
 AC_CACHE_VAL(bash_cv_getenv_redef,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -592,7 +514,7 @@ fi
 ])
 
 # We should check for putenv before calling this
-AC_DEFUN(BASH_FUNC_STD_PUTENV,
+AC_DEFUN([BASH_FUNC_STD_PUTENV],
 [
 AC_CACHE_CHECK([for standard-conformant putenv declaration], bash_cv_std_putenv,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -612,7 +534,7 @@ fi
 ])
 
 # We should check for unsetenv before calling this
-AC_DEFUN(BASH_FUNC_STD_UNSETENV,
+AC_DEFUN([BASH_FUNC_STD_UNSETENV],
 [
 AC_CACHE_CHECK([for standard-conformant unsetenv declaration], bash_cv_std_unsetenv,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -631,7 +553,7 @@ AC_DEFINE(HAVE_STD_UNSETENV)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_ULIMIT_MAXFDS,
+AC_DEFUN([BASH_FUNC_ULIMIT_MAXFDS],
 [AC_MSG_CHECKING(whether ulimit can substitute for getdtablesize)
 AC_CACHE_VAL(bash_cv_ulimit_maxfds,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -655,7 +577,7 @@ AC_DEFINE(ULIMIT_MAXFDS)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_GETCWD,
+AC_DEFUN([BASH_FUNC_GETCWD],
 [AC_MSG_CHECKING([if getcwd() will dynamically allocate memory with 0 size])
 AC_CACHE_VAL(bash_cv_getcwd_malloc,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -687,7 +609,7 @@ dnl
 dnl This needs BASH_CHECK_SOCKLIB, but since that's not called on every
 dnl system, we can't use AC_PREREQ. Only called if we need the socket library
 dnl
-AC_DEFUN(BASH_FUNC_GETHOSTBYNAME,
+AC_DEFUN([BASH_FUNC_GETHOSTBYNAME],
 [if test "X$bash_cv_have_gethostbyname" = "X"; then
 _bash_needmsg=yes
 else
@@ -712,7 +634,7 @@ AC_DEFINE(HAVE_GETHOSTBYNAME)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_FNMATCH_EXTMATCH,
+AC_DEFUN([BASH_FUNC_FNMATCH_EXTMATCH],
 [AC_MSG_CHECKING(if fnmatch does extended pattern matching with FNM_EXTMATCH)
 AC_CACHE_VAL(bash_cv_fnm_extmatch,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -737,7 +659,7 @@ AC_DEFINE(HAVE_LIBC_FNM_EXTMATCH)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_POSIX_SETJMP,
+AC_DEFUN([BASH_FUNC_POSIX_SETJMP],
 [AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING(for presence of POSIX-style sigsetjmp/siglongjmp)
 AC_CACHE_VAL(bash_cv_func_sigsetjmp,
@@ -804,7 +726,7 @@ AC_DEFINE(HAVE_POSIX_SIGSETJMP)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_STRCOLL,
+AC_DEFUN([BASH_FUNC_STRCOLL],
 [AC_MSG_CHECKING(whether or not strcoll and strcmp differ)
 AC_CACHE_VAL(bash_cv_func_strcoll_broken,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -853,7 +775,7 @@ AC_DEFINE(STRCOLL_BROKEN)
 fi
 ])
 
-AC_DEFUN(BASH_FUNC_PRINTF_A_FORMAT,
+AC_DEFUN([BASH_FUNC_PRINTF_A_FORMAT],
 [AC_MSG_CHECKING([for printf floating point output in hex notation])
 AC_CACHE_VAL(bash_cv_printf_a_format,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -880,7 +802,7 @@ AC_DEFINE(HAVE_PRINTF_A_FORMAT)
 fi
 ])
 
-AC_DEFUN(BASH_STRUCT_TERMIOS_LDISC,
+AC_DEFUN([BASH_STRUCT_TERMIOS_LDISC],
 [
 AC_CHECK_MEMBER(struct termios.c_line, AC_DEFINE(TERMIOS_LDISC), ,[
 #include <sys/types.h>
@@ -888,7 +810,7 @@ AC_CHECK_MEMBER(struct termios.c_line, AC_DEFINE(TERMIOS_LDISC), ,[
 ])
 ])
 
-AC_DEFUN(BASH_STRUCT_TERMIO_LDISC,
+AC_DEFUN([BASH_STRUCT_TERMIO_LDISC],
 [
 AC_CHECK_MEMBER(struct termio.c_line, AC_DEFINE(TERMIO_LDISC), ,[
 #include <sys/types.h>
@@ -903,7 +825,7 @@ dnl sets bash_cv_struct_stat_st_blocks
 dnl
 dnl unused for now; we'll see how AC_CHECK_MEMBERS works
 dnl
-AC_DEFUN(BASH_STRUCT_ST_BLOCKS,
+AC_DEFUN([BASH_STRUCT_ST_BLOCKS],
 [
 AC_MSG_CHECKING([for struct stat.st_blocks])
 AC_CACHE_VAL(bash_cv_struct_stat_st_blocks,
@@ -985,7 +907,7 @@ dnl
 dnl NOTE: IF WE FIND GETPEERNAME, WE ASSUME THAT WE HAVE BIND/CONNECT
 dnl	  AS WELL
 dnl
-AC_DEFUN(BASH_CHECK_LIB_SOCKET,
+AC_DEFUN([BASH_CHECK_LIB_SOCKET],
 [
 if test "X$bash_cv_have_socklib" = "X"; then
 _bash_needmsg=
@@ -1026,7 +948,7 @@ fi
 ])
 
 dnl like _AC_STRUCT_DIRENT(MEMBER) but public
-AC_DEFUN(BASH_STRUCT_DIRENT,
+AC_DEFUN([BASH_STRUCT_DIRENT],
 [
 AC_REQUIRE([AC_HEADER_DIRENT])
 AC_CHECK_MEMBERS(struct dirent.$1, [], [],
@@ -1057,7 +979,7 @@ AC_DEFUN([BASH_STRUCT_DIRENT_D_INO], [BASH_STRUCT_DIRENT([d_ino])])
 AC_DEFUN([BASH_STRUCT_DIRENT_D_FILENO], [BASH_STRUCT_DIRENT([d_fileno])])
 AC_DEFUN([BASH_STRUCT_DIRENT_D_NAMLEN], [BASH_STRUCT_DIRENT([d_namlen])])
 
-AC_DEFUN(BASH_STRUCT_TIMEVAL,
+AC_DEFUN([BASH_STRUCT_TIMEVAL],
 [AC_MSG_CHECKING(for struct timeval in sys/time.h and time.h)
 AC_CACHE_VAL(bash_cv_struct_timeval,
 [AC_COMPILE_IFELSE(
@@ -1078,7 +1000,7 @@ if test $bash_cv_struct_timeval = yes; then
 fi
 ])
 
-AC_DEFUN(BASH_STRUCT_TIMEZONE,
+AC_DEFUN([BASH_STRUCT_TIMEZONE],
 [AC_MSG_CHECKING(for struct timezone in sys/time.h and time.h)
 AC_CACHE_VAL(bash_cv_struct_timezone_complete,
 [
@@ -1096,7 +1018,7 @@ if test $bash_cv_struct_timezone_complete = yes; then
 fi
 ])
 
-AC_DEFUN(BASH_CHECK_WINSIZE_IOCTL,
+AC_DEFUN([BASH_CHECK_WINSIZE_IOCTL],
 [AC_CACHE_VAL(bash_cv_struct_winsize_ioctl,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <sys/types.h>
@@ -1109,7 +1031,7 @@ if (sizeof (x) > 0) return (0);
 ])
 ])
 
-AC_DEFUN(BASH_CHECK_WINSIZE_TERMIOS,
+AC_DEFUN([BASH_CHECK_WINSIZE_TERMIOS],
 [AC_CACHE_VAL(bash_cv_struct_winsize_termios,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <sys/types.h>
@@ -1122,7 +1044,7 @@ if (sizeof (x) > 0) return (0);
 ])
 ])
 
-AC_DEFUN(BASH_STRUCT_WINSIZE,
+AC_DEFUN([BASH_STRUCT_WINSIZE],
 [AC_MSG_CHECKING(for struct winsize in sys/ioctl.h and termios.h)
 AC_CACHE_VAL(bash_cv_struct_winsize_header,
 [
@@ -1148,7 +1070,7 @@ else
 fi
 ])
 
-AC_DEFUN(BASH_HAVE_POSIX_SIGNALS,
+AC_DEFUN([BASH_HAVE_POSIX_SIGNALS],
 [AC_CACHE_VAL(bash_cv_posix_signals,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <signal.h>
@@ -1163,7 +1085,7 @@ AC_DEFUN(BASH_HAVE_POSIX_SIGNALS,
 )])
 ])
 
-AC_DEFUN(BASH_HAVE_BSD_SIGNALS,
+AC_DEFUN([BASH_HAVE_BSD_SIGNALS],
 [AC_CACHE_VAL(bash_cv_bsd_signals,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <signal.h>
@@ -1175,7 +1097,7 @@ sigsetmask(mask); sigblock(mask); sigpause(mask);
 )])
 ])
 
-AC_DEFUN(BASH_HAVE_SYSV_SIGNALS,
+AC_DEFUN([BASH_HAVE_SYSV_SIGNALS],
 [AC_CACHE_VAL(bash_cv_sysv_signals,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <signal.h>
@@ -1190,7 +1112,7 @@ sighold(SIGINT); sigpause(SIGINT);
 ])
 
 dnl Check type of signal routines (posix, 4.2bsd, 4.1bsd or v7)
-AC_DEFUN(BASH_SYS_SIGNAL_VINTAGE,
+AC_DEFUN([BASH_SYS_SIGNAL_VINTAGE],
 [AC_MSG_CHECKING(for type of signal functions)
 AC_CACHE_VAL(bash_cv_signal_vintage,
 [
@@ -1222,7 +1144,7 @@ fi
 ])
 
 dnl Check if the pgrp of setpgrp() can't be the pid of a zombie process.
-AC_DEFUN(BASH_SYS_PGRP_SYNC,
+AC_DEFUN([BASH_SYS_PGRP_SYNC],
 [AC_REQUIRE([AC_FUNC_GETPGRP])
 AC_MSG_CHECKING(whether pgrps need synchronization)
 AC_CACHE_VAL(bash_cv_pgrp_pipe,
@@ -1289,7 +1211,7 @@ AC_DEFINE(PGRP_PIPE)
 fi
 ])
 
-AC_DEFUN(BASH_SYS_REINSTALL_SIGHANDLERS,
+AC_DEFUN([BASH_SYS_REINSTALL_SIGHANDLERS],
 [AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING([if signal handlers must be reinstalled when invoked])
 AC_CACHE_VAL(bash_cv_must_reinstall_sighandlers,
@@ -1346,7 +1268,7 @@ fi
 ])
 
 dnl check that some necessary job control definitions are present
-AC_DEFUN(BASH_SYS_JOB_CONTROL_MISSING,
+AC_DEFUN([BASH_SYS_JOB_CONTROL_MISSING],
 [AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING(for presence of necessary job control definitions)
 AC_CACHE_VAL(bash_cv_job_control_missing,
@@ -1402,7 +1324,7 @@ fi
 
 dnl check whether named pipes are present
 dnl this requires a previous check for mkfifo, but that is awkward to specify
-AC_DEFUN(BASH_SYS_NAMED_PIPES,
+AC_DEFUN([BASH_SYS_NAMED_PIPES],
 [AC_MSG_CHECKING(for presence of named pipes)
 AC_CACHE_VAL(bash_cv_sys_named_pipes,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -1456,7 +1378,7 @@ AC_DEFINE(NAMED_PIPES_MISSING)
 fi
 ])
 
-AC_DEFUN(BASH_SYS_DEFAULT_MAIL_DIR,
+AC_DEFUN([BASH_SYS_DEFAULT_MAIL_DIR],
 [AC_MSG_CHECKING(for default mail directory)
 AC_CACHE_VAL(bash_cv_mail_dir,
 [if test -d /var/mail; then
@@ -1475,7 +1397,7 @@ AC_MSG_RESULT($bash_cv_mail_dir)
 AC_DEFINE_UNQUOTED(DEFAULT_MAIL_DIRECTORY, "$bash_cv_mail_dir")
 ])
 
-AC_DEFUN(BASH_HAVE_TIOCGWINSZ,
+AC_DEFUN([BASH_HAVE_TIOCGWINSZ],
 [AC_MSG_CHECKING(for TIOCGWINSZ in sys/ioctl.h)
 AC_CACHE_VAL(bash_cv_tiocgwinsz_in_ioctl,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1489,7 +1411,7 @@ AC_DEFINE(GWINSZ_IN_SYS_IOCTL)
 fi
 ])
 
-AC_DEFUN(BASH_HAVE_TIOCSTAT,
+AC_DEFUN([BASH_HAVE_TIOCSTAT],
 [AC_MSG_CHECKING(for TIOCSTAT in sys/ioctl.h)
 AC_CACHE_VAL(bash_cv_tiocstat_in_ioctl,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1503,7 +1425,7 @@ AC_DEFINE(TIOCSTAT_IN_SYS_IOCTL)
 fi
 ])
 
-AC_DEFUN(BASH_HAVE_FIONREAD,
+AC_DEFUN([BASH_HAVE_FIONREAD],
 [AC_MSG_CHECKING(for FIONREAD in sys/ioctl.h)
 AC_CACHE_VAL(bash_cv_fionread_in_ioctl,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1523,7 +1445,7 @@ dnl require a definition of speed_t each time <termcap.h> is included,
 dnl but you can only get speed_t if you include <termios.h> (on some
 dnl versions) or <sys/types.h> (on others).
 dnl
-AC_DEFUN(BASH_CHECK_SPEED_T,
+AC_DEFUN([BASH_CHECK_SPEED_T],
 [AC_MSG_CHECKING(for speed_t in sys/types.h)
 AC_CACHE_VAL(bash_cv_speed_t_in_sys_types,
 [AC_COMPILE_IFELSE(
@@ -1537,7 +1459,7 @@ AC_DEFINE(SPEED_T_IN_SYS_TYPES)
 fi
 ])
 
-AC_DEFUN(BASH_CHECK_GETPW_FUNCS,
+AC_DEFUN([BASH_CHECK_GETPW_FUNCS],
 [AC_MSG_CHECKING(whether getpw functions are declared in pwd.h)
 AC_CACHE_VAL(bash_cv_getpw_declared,
 [AC_EGREP_CPP(getpwuid,
@@ -1555,7 +1477,7 @@ AC_DEFINE(HAVE_GETPW_DECLS)
 fi
 ])
 
-AC_DEFUN(BASH_CHECK_DEV_FD,
+AC_DEFUN([BASH_CHECK_DEV_FD],
 [AC_MSG_CHECKING(whether /dev/fd is available)
 AC_CACHE_VAL(bash_cv_dev_fd,
 [bash_cv_dev_fd=""
@@ -1590,7 +1512,7 @@ elif test $bash_cv_dev_fd = "nodir"; then
 fi
 ])
 
-AC_DEFUN(BASH_CHECK_DEV_STDIN,
+AC_DEFUN([BASH_CHECK_DEV_STDIN],
 [AC_MSG_CHECKING(whether /dev/stdin stdout stderr are available)
 AC_CACHE_VAL(bash_cv_dev_stdin,
 [if (exec test -r /dev/stdin < /dev/null) ; then
@@ -1606,7 +1528,7 @@ fi
 ])
 
 
-AC_DEFUN(BASH_CHECK_RLIMIT,
+AC_DEFUN([BASH_CHECK_RLIMIT],
 [AC_CACHE_VAL(bash_cv_rlimit,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <sys/types.h>
@@ -1623,7 +1545,7 @@ AC_DEFUN(BASH_CHECK_RLIMIT,
 dnl
 dnl Check if HPUX needs _KERNEL defined for RLIMIT_* definitions
 dnl
-AC_DEFUN(BASH_CHECK_KERNEL_RLIMIT,
+AC_DEFUN([BASH_CHECK_KERNEL_RLIMIT],
 [AC_MSG_CHECKING([whether $host_os needs _KERNEL for RLIMIT defines])
 AC_CACHE_VAL(bash_cv_kernel_rlimit,
 [BASH_CHECK_RLIMIT
@@ -1652,7 +1574,7 @@ dnl
 dnl C does not allow duplicate case labels, so the compile will fail if
 dnl sizeof(off_t) is > 4.
 dnl
-AC_DEFUN(BASH_CHECK_OFF_T_64,
+AC_DEFUN([BASH_CHECK_OFF_T_64],
 [AC_CACHE_CHECK(for 64-bit off_t, bash_cv_off_t_64,
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #ifdef HAVE_UNISTD_H
@@ -1667,7 +1589,7 @@ if test $bash_cv_off_t_64 = yes; then
         AC_DEFINE(HAVE_OFF_T_64)
 fi])
 
-AC_DEFUN(BASH_CHECK_RTSIGS,
+AC_DEFUN([BASH_CHECK_RTSIGS],
 [AC_MSG_CHECKING(for unusable real-time signals due to large values)
 AC_CACHE_VAL(bash_cv_unusable_rtsigs,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -1706,7 +1628,7 @@ dnl check for availability of multibyte characters and functions
 dnl
 dnl geez, I wish I didn't have to check for all of this stuff separately
 dnl
-AC_DEFUN(BASH_CHECK_MULTIBYTE,
+AC_DEFUN([BASH_CHECK_MULTIBYTE],
 [
 AC_CHECK_HEADERS(wctype.h)
 AC_CHECK_HEADERS(wchar.h)
@@ -1818,7 +1740,7 @@ if test "$am_cv_func_iconv" = yes; then
 	LIBS="$OLDLIBS"
 fi
 
-AC_CHECK_SIZEOF(wchar_t, 4)
+AC_CHECK_SIZEOF([wchar_t])
 
 ])
 
@@ -1944,7 +1866,7 @@ AC_MSG_RESULT($ac_cv_rl_version)
 fi
 ])
 
-AC_DEFUN(BASH_CHECK_WCONTINUED,
+AC_DEFUN([BASH_CHECK_WCONTINUED],
 [
 AC_MSG_CHECKING(whether WCONTINUED flag to waitpid is unavailable or available but broken)
 AC_CACHE_VAL(bash_cv_wcontinued_broken,
@@ -2164,7 +2086,7 @@ main(int c, char **v)
   fi
 ])
 
-AC_DEFUN(BASH_FUNC_FNMATCH_EQUIV_FALLBACK,
+AC_DEFUN([BASH_FUNC_FNMATCH_EQUIV_FALLBACK],
 [AC_MSG_CHECKING(whether fnmatch can be used to check bracket equivalence classes)
 AC_CACHE_VAL(bash_cv_fnmatch_equiv_fallback,
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[

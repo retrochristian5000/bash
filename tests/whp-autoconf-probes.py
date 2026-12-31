@@ -3,6 +3,7 @@
 import os
 import pathlib
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -82,6 +83,10 @@ for code in 0 1 2 42 127 128 130 255; do
 done
 '''])
     print('Real optimized symbol detection, 512 wait-status encodings and lastpipe passed')
+    if os.environ.get('AUTOCONF') or shutil.which('autoconf'):
+        run([sys.executable, str(ROOT / 'tests' / 'whp-m4-types.py')])
+    else:
+        print('Skipping M4 type fixtures because Autoconf is unavailable')
 
 
 if __name__ == '__main__':

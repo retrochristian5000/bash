@@ -45,12 +45,10 @@ AC_DEFUN([AM_PO_SUBDIRS],
   AC_PATH_PROG([GMSGFMT], [gmsgfmt], [$MSGFMT])
 
   dnl Test whether it is GNU msgfmt >= 0.15.
-changequote(,)dnl
-  case `$GMSGFMT --version | sed 1q | sed -e 's,^[^0-9]*,,'` in
-    '' | 0.[0-9] | 0.[0-9].* | 0.1[0-4] | 0.1[0-4].*) GMSGFMT_015=: ;;
+  case `$GMSGFMT --version | sed 1q | sed -e 's,^[[^0-9]]*,,'` in
+    '' | 0.[[0-9]] | 0.[[0-9]].* | 0.1[[0-4]] | 0.1[[0-4]].*) GMSGFMT_015=: ;;
     *) GMSGFMT_015=$GMSGFMT ;;
   esac
-changequote([,])dnl
   AC_SUBST([GMSGFMT_015])
 
   dnl Search for GNU xgettext 0.12 or newer in the PATH.
@@ -64,12 +62,10 @@ changequote([,])dnl
   rm -f messages.po
 
   dnl Test whether it is GNU xgettext >= 0.15.
-changequote(,)dnl
-  case `$XGETTEXT --version | sed 1q | sed -e 's,^[^0-9]*,,'` in
-    '' | 0.[0-9] | 0.[0-9].* | 0.1[0-4] | 0.1[0-4].*) XGETTEXT_015=: ;;
+  case `$XGETTEXT --version | sed 1q | sed -e 's,^[[^0-9]]*,,'` in
+    '' | 0.[[0-9]] | 0.[[0-9]].* | 0.1[[0-4]] | 0.1[[0-4]].*) XGETTEXT_015=: ;;
     *) XGETTEXT_015=$XGETTEXT ;;
   esac
-changequote([,])dnl
   AC_SUBST([XGETTEXT_015])
 
   dnl Search for GNU msgmerge 0.11 or newer in the PATH.
@@ -226,11 +222,10 @@ AC_DEFUN([AM_POSTPROCESS_PO_MAKEFILE],
   # - LINGUAS is the value of the environment variable LINGUAS at configure
   #   time.
 
-changequote(,)dnl
   # Adjust a relative srcdir.
-  ac_dir=`echo "$ac_file"|sed 's%/[^/][^/]*$%%'`
+  ac_dir=`echo "$ac_file"|sed 's%/[[^/]][[^/]]*$%%'`
   ac_dir_suffix=/`echo "$ac_dir"|sed 's%^\./%%'`
-  ac_dots=`echo "$ac_dir_suffix"|sed 's%/[^/]*%../%g'`
+  ac_dots=`echo "$ac_dir_suffix"|sed 's%/[[^/]]*%../%g'`
   # In autoconf-2.13 it is called $ac_given_srcdir.
   # In autoconf-2.50 it is called $srcdir.
   test -n "$ac_given_srcdir" || ac_given_srcdir="$srcdir"
@@ -265,9 +260,9 @@ s/P/P/
 x
 ta
 # Yes it was empty. Look if we have the expected variable definition.
-/^['"${tab}"' ]*VARIABLE['"${tab}"' ]*=/{
+/^[['"${tab}"' ]]*VARIABLE[['"${tab}"' ]]*=/{
   # Seen the first line of the variable definition.
-  s/^['"${tab}"' ]*VARIABLE['"${tab}"' ]*=//
+  s/^[['"${tab}"' ]]*VARIABLE[['"${tab}"' ]]*=//
   ba
 }
 bd
@@ -294,7 +289,6 @@ s/^.*$/P/
 x
 :d
 '
-changequote([,])dnl
 
   # Set POTFILES to the value of the Makefile variable POTFILES.
   sed_x_POTFILES=`$gt_echo "$sed_x_variable" | sed -e '/^ *#/d' -e 's/VARIABLE/POTFILES/g'`

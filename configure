@@ -697,7 +697,6 @@ HAVE_SNPRINTF
 HAVE_ASPRINTF
 HAVE_POSIX_PRINTF
 INTL_DEFAULT_VERBOSITY
-ARFLAGS
 INTL_MACOSX_LIBS
 LOCALENAME_ENHANCE_LOCALE_FUNCS
 REPLACE_STRUCT_LCONV
@@ -747,6 +746,7 @@ SET_MAKE
 YFLAGS
 YACC
 RANLIB
+ARFLAGS
 AR
 INSTALL_DATA
 INSTALL_SCRIPT
@@ -5353,7 +5353,6 @@ fi
 
 fi
 
-
 case "$host_cpu-$host_vendor-$host_os" in
   arm64e-apple-darwin* | arm64e-apple-macos*)
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the compiler emits arm64e Mach-O objects" >&5
@@ -6179,6 +6178,9 @@ test -z "$INSTALL_SCRIPT" && INSTALL_SCRIPT='${INSTALL}'
 
 test -z "$INSTALL_DATA" && INSTALL_DATA='${INSTALL} -m 644'
 
+
+
+
 if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}ar", so it can be a program name with args.
 set dummy ${ac_tool_prefix}ar; ac_word=$2
@@ -6405,7 +6407,6 @@ printf "%s\n" "no" >&6; }
   fi
   as_fn_error $? "cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log" "$LINENO" 5
 fi
-
 for ac_prog in 'bison -y' byacc
 do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
@@ -9436,8 +9437,8 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
         LIBS=$save_LIBS
         test $gl_pthread_api = yes && break
       done
-      echo "$as_me:9360: gl_pthread_api=$gl_pthread_api" >&5
-      echo "$as_me:9361: LIBPTHREAD=$LIBPTHREAD" >&5
+      echo "$as_me:9440: gl_pthread_api=$gl_pthread_api" >&5
+      echo "$as_me:9441: LIBPTHREAD=$LIBPTHREAD" >&5
 
       gl_pthread_in_glibc=no
       # On Linux with glibc >= 2.34, libc contains the fully functional
@@ -9463,7 +9464,7 @@ rm -rf conftest*
 
           ;;
       esac
-      echo "$as_me:9387: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
+      echo "$as_me:9467: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
 
       # Test for libpthread by looking for pthread_kill. (Not pthread_self,
       # since it is defined as a macro on OSF/1.)
@@ -9641,7 +9642,7 @@ fi
 
         fi
       fi
-      echo "$as_me:9565: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
+      echo "$as_me:9645: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
     fi
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether POSIX threads API is available" >&5
 printf %s "checking whether POSIX threads API is available... " >&6; }
@@ -9888,8 +9889,8 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
         LIBS=$save_LIBS
         test $gl_pthread_api = yes && break
       done
-      echo "$as_me:9812: gl_pthread_api=$gl_pthread_api" >&5
-      echo "$as_me:9813: LIBPTHREAD=$LIBPTHREAD" >&5
+      echo "$as_me:9892: gl_pthread_api=$gl_pthread_api" >&5
+      echo "$as_me:9893: LIBPTHREAD=$LIBPTHREAD" >&5
 
       gl_pthread_in_glibc=no
       # On Linux with glibc >= 2.34, libc contains the fully functional
@@ -9915,7 +9916,7 @@ rm -rf conftest*
 
           ;;
       esac
-      echo "$as_me:9839: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
+      echo "$as_me:9919: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
 
       # Test for libpthread by looking for pthread_kill. (Not pthread_self,
       # since it is defined as a macro on OSF/1.)
@@ -10093,7 +10094,7 @@ fi
 
         fi
       fi
-      echo "$as_me:10017: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
+      echo "$as_me:10097: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
     fi
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether POSIX threads API is available" >&5
 printf %s "checking whether POSIX threads API is available... " >&6; }
@@ -10933,7 +10934,7 @@ else case e in #(
          | nios2 | nios2eb | nios2el \
          | or1k* \
          | or32 \
-         | sh | sh1234 | sh1234elb \
+         | sh | sh[1234] | sh[1234]e[lb] \
          | tic6x \
          | xtensa* )
            gl_cv_host_cpu_c_abi_32bit=yes
@@ -13975,6 +13976,7 @@ printf "%s\n" "#define HAVE_CFLOCALECOPYPREFERREDLANGUAGES 1" >>confdefs.h
   esac
   gt_func_gnugettext_libc="gt_cv_func_gnugettext${gt_api_version}_libc"
   gt_func_gnugettext_libintl="gt_cv_func_gnugettext${gt_api_version}_libintl"
+
 
 # Check whether --with-external-gettext was given.
 if test ${with_external_gettext+y}
@@ -18326,8 +18328,7 @@ if test "x$ac_cv_type_ssize_t" = xyes
 then :
 
 else case e in #(
-  e)
-printf "%s\n" "#define ssize_t int" >>confdefs.h
+  e) printf "%s\n" "#define ssize_t int" >>confdefs.h
  ;;
 esac
 fi
@@ -18337,8 +18338,7 @@ if test "x$ac_cv_type_time_t" = xyes
 then :
 
 else case e in #(
-  e)
-printf "%s\n" "#define time_t long" >>confdefs.h
+  e) printf "%s\n" "#define time_t long" >>confdefs.h
  ;;
 esac
 fi
@@ -18536,8 +18536,8 @@ else case e in #(
 int
 main (void)
 {
-  sig_atomic_t bash_type_probe;
-  (void) sizeof bash_type_probe;
+sig_atomic_t bash_type_probe; (void) sizeof bash_type_probe;
+  ;
   return 0;
 }
 _ACEOF
@@ -18548,8 +18548,7 @@ else case e in #(
   e) bash_cv_type_compiles_sig_atomic_t=no ;;
 esac
 fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
- ;;
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
 esac
 fi
 
@@ -18845,275 +18844,139 @@ printf "%s\n" "#define SIZEOF_LONG_LONG $ac_cv_sizeof_long_long" >>confdefs.h
 
 
 
-
-if test "$ac_cv_sizeof_short" = 2; then
-  ac_fn_c_check_type "$LINENO" "bits16_t" "ac_cv_type_bits16_t" "$ac_includes_default"
+ac_fn_c_check_type "$LINENO" "bits16_t" "ac_cv_type_bits16_t" "$ac_includes_default"
 if test "x$ac_cv_type_bits16_t" = xyes
 then :
 
 else case e in #(
   e)
-printf "%s\n" "#define bits16_t short" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_char" = 2; then
-  ac_fn_c_check_type "$LINENO" "bits16_t" "ac_cv_type_bits16_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits16_t" = xyes
+  if test "$ac_cv_sizeof_short" != 2 && test "$ac_cv_sizeof_char" = 2
 then :
+  printf "%s\n" "#define bits16_t char" >>confdefs.h
 
 else case e in #(
-  e)
-printf "%s\n" "#define bits16_t char" >>confdefs.h
+  e) printf "%s\n" "#define bits16_t short" >>confdefs.h
+ ;;
+esac
+fi
  ;;
 esac
 fi
 
-else
-  ac_fn_c_check_type "$LINENO" "bits16_t" "ac_cv_type_bits16_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits16_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define bits16_t short" >>confdefs.h
- ;;
-esac
-fi
-
-fi
-
-
-if test "$ac_cv_sizeof_short" = 2; then
-  ac_fn_c_check_type "$LINENO" "u_bits16_t" "ac_cv_type_u_bits16_t" "$ac_includes_default"
+ac_fn_c_check_type "$LINENO" "u_bits16_t" "ac_cv_type_u_bits16_t" "$ac_includes_default"
 if test "x$ac_cv_type_u_bits16_t" = xyes
 then :
 
 else case e in #(
   e)
-printf "%s\n" "#define u_bits16_t unsigned short" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_char" = 2; then
-  ac_fn_c_check_type "$LINENO" "u_bits16_t" "ac_cv_type_u_bits16_t" "$ac_includes_default"
-if test "x$ac_cv_type_u_bits16_t" = xyes
+  if test "$ac_cv_sizeof_short" != 2 && test "$ac_cv_sizeof_char" = 2
 then :
+  printf "%s\n" "#define u_bits16_t unsigned char" >>confdefs.h
 
 else case e in #(
-  e)
-printf "%s\n" "#define u_bits16_t unsigned char" >>confdefs.h
+  e) printf "%s\n" "#define u_bits16_t unsigned short" >>confdefs.h
+ ;;
+esac
+fi
  ;;
 esac
 fi
 
-else
-  ac_fn_c_check_type "$LINENO" "u_bits16_t" "ac_cv_type_u_bits16_t" "$ac_includes_default"
-if test "x$ac_cv_type_u_bits16_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define u_bits16_t unsigned short" >>confdefs.h
- ;;
-esac
-fi
-
-fi
-
-
-if test "$ac_cv_sizeof_int" = 4; then
-  ac_fn_c_check_type "$LINENO" "bits32_t" "ac_cv_type_bits32_t" "$ac_includes_default"
+ac_fn_c_check_type "$LINENO" "bits32_t" "ac_cv_type_bits32_t" "$ac_includes_default"
 if test "x$ac_cv_type_bits32_t" = xyes
 then :
 
 else case e in #(
   e)
-printf "%s\n" "#define bits32_t int" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_long" = 4; then
-  ac_fn_c_check_type "$LINENO" "bits32_t" "ac_cv_type_bits32_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits32_t" = xyes
+  if test "$ac_cv_sizeof_int" != 4 && test "$ac_cv_sizeof_long" = 4
 then :
+  printf "%s\n" "#define bits32_t long" >>confdefs.h
 
 else case e in #(
-  e)
-printf "%s\n" "#define bits32_t long" >>confdefs.h
+  e) printf "%s\n" "#define bits32_t int" >>confdefs.h
+ ;;
+esac
+fi
  ;;
 esac
 fi
 
-else
-  ac_fn_c_check_type "$LINENO" "bits32_t" "ac_cv_type_bits32_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits32_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define bits32_t int" >>confdefs.h
- ;;
-esac
-fi
-
-fi
-
-
-if test "$ac_cv_sizeof_int" = 4; then
-  ac_fn_c_check_type "$LINENO" "u_bits32_t" "ac_cv_type_u_bits32_t" "$ac_includes_default"
+ac_fn_c_check_type "$LINENO" "u_bits32_t" "ac_cv_type_u_bits32_t" "$ac_includes_default"
 if test "x$ac_cv_type_u_bits32_t" = xyes
 then :
 
 else case e in #(
   e)
-printf "%s\n" "#define u_bits32_t unsigned int" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_long" = 4; then
-  ac_fn_c_check_type "$LINENO" "u_bits32_t" "ac_cv_type_u_bits32_t" "$ac_includes_default"
-if test "x$ac_cv_type_u_bits32_t" = xyes
+  if test "$ac_cv_sizeof_int" != 4 && test "$ac_cv_sizeof_long" = 4
 then :
+  printf "%s\n" "#define u_bits32_t unsigned long" >>confdefs.h
 
 else case e in #(
-  e)
-printf "%s\n" "#define u_bits32_t unsigned long" >>confdefs.h
+  e) printf "%s\n" "#define u_bits32_t unsigned int" >>confdefs.h
+ ;;
+esac
+fi
  ;;
 esac
 fi
 
-else
-  ac_fn_c_check_type "$LINENO" "u_bits32_t" "ac_cv_type_u_bits32_t" "$ac_includes_default"
-if test "x$ac_cv_type_u_bits32_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define u_bits32_t unsigned int" >>confdefs.h
- ;;
-esac
-fi
-
-fi
-
-
-if test "$ac_cv_sizeof_char_p" = 8; then
-  ac_fn_c_check_type "$LINENO" "bits64_t" "ac_cv_type_bits64_t" "$ac_includes_default"
+ac_fn_c_check_type "$LINENO" "bits64_t" "ac_cv_type_bits64_t" "$ac_includes_default"
 if test "x$ac_cv_type_bits64_t" = xyes
 then :
 
 else case e in #(
   e)
-printf "%s\n" "#define bits64_t char *" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_double" = 8; then
-  ac_fn_c_check_type "$LINENO" "bits64_t" "ac_cv_type_bits64_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits64_t" = xyes
+  if test "$ac_cv_sizeof_char_p" = 8
 then :
+  printf "%s\n" "#define bits64_t char *" >>confdefs.h
+
+elif test "$ac_cv_sizeof_double" = 8
+then :
+  printf "%s\n" "#define bits64_t double" >>confdefs.h
+
+elif test "$ac_cv_type_long_long_int" = yes && test "$ac_cv_sizeof_long_long" = 8
+then :
+  printf "%s\n" "#define bits64_t long long" >>confdefs.h
+
+elif test "$ac_cv_sizeof_long" = 8
+then :
+  printf "%s\n" "#define bits64_t long" >>confdefs.h
 
 else case e in #(
-  e)
-printf "%s\n" "#define bits64_t double" >>confdefs.h
+  e) printf "%s\n" "#define bits64_t double" >>confdefs.h
+ ;;
+esac
+fi
  ;;
 esac
 fi
 
-elif test -n "$ac_cv_type_long_long" && test "$ac_cv_sizeof_long_long" = 8; then
-  ac_fn_c_check_type "$LINENO" "bits64_t" "ac_cv_type_bits64_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits64_t" = xyes
-then :
 
-else case e in #(
-  e)
-printf "%s\n" "#define bits64_t long long" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_long" = 8; then
-  ac_fn_c_check_type "$LINENO" "bits64_t" "ac_cv_type_bits64_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits64_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define bits64_t long" >>confdefs.h
- ;;
-esac
-fi
-
-else
-  ac_fn_c_check_type "$LINENO" "bits64_t" "ac_cv_type_bits64_t" "$ac_includes_default"
-if test "x$ac_cv_type_bits64_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define bits64_t double" >>confdefs.h
- ;;
-esac
-fi
-
-fi
-
-
-
-if test "$ac_cv_sizeof_int" = "$ac_cv_sizeof_char_p"; then
-  ac_fn_c_check_type "$LINENO" "ptrdiff_t" "ac_cv_type_ptrdiff_t" "$ac_includes_default"
+ac_fn_c_check_type "$LINENO" "ptrdiff_t" "ac_cv_type_ptrdiff_t" "$ac_includes_default"
 if test "x$ac_cv_type_ptrdiff_t" = xyes
 then :
 
 else case e in #(
   e)
-printf "%s\n" "#define ptrdiff_t int" >>confdefs.h
- ;;
-esac
-fi
-
-elif test "$ac_cv_sizeof_long" = "$ac_cv_sizeof_char_p"; then
-  ac_fn_c_check_type "$LINENO" "ptrdiff_t" "ac_cv_type_ptrdiff_t" "$ac_includes_default"
-if test "x$ac_cv_type_ptrdiff_t" = xyes
+  if test "$ac_cv_sizeof_int" = "$ac_cv_sizeof_char_p"
 then :
+  printf "%s\n" "#define ptrdiff_t int" >>confdefs.h
+
+elif test "$ac_cv_sizeof_long" = "$ac_cv_sizeof_char_p"
+then :
+  printf "%s\n" "#define ptrdiff_t long" >>confdefs.h
+
+elif test "$ac_cv_type_long_long_int" = yes && test "$ac_cv_sizeof_long_long" = "$ac_cv_sizeof_char_p"
+then :
+  printf "%s\n" "#define ptrdiff_t long long" >>confdefs.h
 
 else case e in #(
-  e)
-printf "%s\n" "#define ptrdiff_t long" >>confdefs.h
+  e) printf "%s\n" "#define ptrdiff_t int" >>confdefs.h
  ;;
 esac
 fi
-
-elif test "$ac_cv_type_long_long" = yes && test "$ac_cv_sizeof_long_long" = "$ac_cv_sizeof_char_p"; then
-  ac_fn_c_check_type "$LINENO" "ptrdiff_t" "ac_cv_type_ptrdiff_t" "$ac_includes_default"
-if test "x$ac_cv_type_ptrdiff_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define ptrdiff_t long long" >>confdefs.h
  ;;
 esac
-fi
-
-else
-  ac_fn_c_check_type "$LINENO" "ptrdiff_t" "ac_cv_type_ptrdiff_t" "$ac_includes_default"
-if test "x$ac_cv_type_ptrdiff_t" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define ptrdiff_t int" >>confdefs.h
- ;;
-esac
-fi
-
 fi
 
 
@@ -19830,8 +19693,8 @@ else case e in #(
 int
 main (void)
 {
-  clock_t bash_type_probe;
-  (void) sizeof bash_type_probe;
+clock_t bash_type_probe; (void) sizeof bash_type_probe;
+  ;
   return 0;
 }
 _ACEOF
@@ -19842,8 +19705,7 @@ else case e in #(
   e) bash_cv_type_compiles_clock_t=no ;;
 esac
 fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
- ;;
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
 esac
 fi
 
@@ -19883,8 +19745,8 @@ else case e in #(
 int
 main (void)
 {
-  sigset_t bash_type_probe;
-  (void) sizeof bash_type_probe;
+sigset_t bash_type_probe; (void) sizeof bash_type_probe;
+  ;
   return 0;
 }
 _ACEOF
@@ -19895,8 +19757,7 @@ else case e in #(
   e) bash_cv_type_compiles_sigset_t=no ;;
 esac
 fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
- ;;
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
 esac
 fi
 
@@ -19937,8 +19798,8 @@ else case e in #(
 int
 main (void)
 {
-  socklen_t bash_type_probe;
-  (void) sizeof bash_type_probe;
+socklen_t bash_type_probe; (void) sizeof bash_type_probe;
+  ;
   return 0;
 }
 _ACEOF
@@ -19949,17 +19810,17 @@ else case e in #(
   e) bash_cv_type_compiles_socklen_t=no ;;
 esac
 fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
- ;;
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
 esac
 fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_compiles_socklen_t" >&5
 printf "%s\n" "$bash_cv_type_compiles_socklen_t" >&6; }
-if test $bash_cv_type_compiles_socklen_t = yes; then
-	printf "%s\n" "#define HAVE_SOCKLEN_T 1" >>confdefs.h
+if test "x$bash_cv_type_compiles_socklen_t" = xyes
+then :
+  printf "%s\n" "#define HAVE_SOCKLEN_T 1" >>confdefs.h
 
-	fi
+fi
 if test $bash_cv_type_compiles_socklen_t = no; then
   printf "%s\n" "#define socklen_t unsigned int" >>confdefs.h
 
@@ -19984,12 +19845,14 @@ else case e in #(
 /* end confdefs.h.  */
 
 #include <sys/types.h>
+#ifdef HAVE_SYS_TIME_H
+# include <sys/time.h>
+#endif
 #include <sys/resource.h>
 int
 main (void)
 {
-rlim_t xxx;
-
+(void) sizeof (rlim_t);
   ;
   return 0;
 }
@@ -19999,127 +19862,77 @@ then :
   bash_cv_type_rlimit=rlim_t
 else case e in #(
   e)
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for size of struct rlimit fields" >&5
+      { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for size of struct rlimit fields" >&5
 printf %s "checking for size of struct rlimit fields... " >&6; }
-if test ${bash_cv_sizeof_rlim_cur+y}
+if test ${bash_cv_rlim_cur_size+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
-  e) if test "$cross_compiling" = yes
-then :
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: cannot check size of rlimit fields if cross compiling -- defaulting to long" >&5
-printf "%s\n" "$as_me: WARNING: cannot check size of rlimit fields if cross compiling -- defaulting to long" >&2;}
-	 bash_cv_sizeof_rlim_cur=$ac_cv_sizeof_long
-
-else case e in #(
-  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
-
+  e) if ac_fn_c_compute_int "$LINENO" "sizeof (((struct rlimit *) 0)->rlim_cur)" "bash_cv_rlim_cur_size"        "#include <sys/types.h>
 #ifdef HAVE_SYS_TIME_H
-#include <sys/time.h>
+# include <sys/time.h>
 #endif
-#include <stdlib.h>
-#include <sys/resource.h>
-int
-main()
-{
-struct rlimit r;
-exit(sizeof (r.rlim_cur));
-}
-
-_ACEOF
-if ac_fn_c_try_run "$LINENO"
+#include <sys/resource.h>"
 then :
-  bash_cv_sizeof_rlim_cur=$?
+
 else case e in #(
-  e) bash_cv_sizeof_rlim_cur=$? ;;
-esac
-fi
-rm -f core *.core core.conftest.* gmon.out bb.out conftest$ac_exeext \
-  conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+  e) bash_cv_rlim_cur_size=0 ;;
 esac
 fi
  ;;
 esac
 fi
-
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_sizeof_rlim_cur" >&5
-printf "%s\n" "$bash_cv_sizeof_rlim_cur" >&6; }
-
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for size of quad_t" >&5
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_rlim_cur_size" >&5
+printf "%s\n" "$bash_cv_rlim_cur_size" >&6; }
+      if test "$bash_cv_rlim_cur_size" = 0 || test "$bash_cv_rlim_cur_size" = "$ac_cv_sizeof_long"
+then :
+  bash_cv_type_rlimit='unsigned long'
+elif test "$bash_cv_rlim_cur_size" = "$ac_cv_sizeof_long_long"
+then :
+  bash_cv_type_rlimit='unsigned long long'
+elif test "$bash_cv_rlim_cur_size" = "$ac_cv_sizeof_int"
+then :
+  bash_cv_type_rlimit='unsigned int'
+else case e in #(
+  e) { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for size of quad_t" >&5
 printf %s "checking for size of quad_t... " >&6; }
-if test ${bash_cv_sizeof_quad_t+y}
+if test ${bash_cv_quad_t_size+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
-  e) if test "$cross_compiling" = yes
+  e) if test "$ac_cv_type_quad_t" = yes
 then :
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: cannot check size of quad_t if cross compiling -- defaulting to 0" >&5
-printf "%s\n" "$as_me: WARNING: cannot check size of quad_t if cross compiling -- defaulting to 0" >&2;}
-	 bash_cv_sizeof_quad_t=0
+  if ac_fn_c_compute_int "$LINENO" "sizeof (quad_t)" "bash_cv_quad_t_size"        "$ac_includes_default"
+then :
 
 else case e in #(
-  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-/* end confdefs.h.  */
+  e) bash_cv_quad_t_size=0 ;;
+esac
+fi
 
-#include <sys/types.h>
-#include <stdlib.h>
-#if HAVE_INTTYPES_H
-#include <inttypes.h>
-#endif
-#if HAVE_STDINT_H
-#include <stdint.h>
-#endif
-
-int
-main()
-{
-#if HAVE_QUAD_T
-quad_t x;
-exit(sizeof (x));
-#else
-exit (0);
-#endif
-}
-
-_ACEOF
-if ac_fn_c_try_run "$LINENO"
-then :
-  bash_cv_sizeof_quad_t=$?
 else case e in #(
-  e) bash_cv_sizeof_quad_t=$? ;;
+  e) bash_cv_quad_t_size=0 ;;
+esac
+fi ;;
 esac
 fi
-rm -f core *.core core.conftest.* gmon.out bb.out conftest$ac_exeext \
-  conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_quad_t_size" >&5
+printf "%s\n" "$bash_cv_quad_t_size" >&6; }
+         if test "$bash_cv_rlim_cur_size" = "$bash_cv_quad_t_size"
+then :
+  bash_cv_type_rlimit=quad_t
+else case e in #(
+  e) bash_cv_type_rlimit='unsigned long' ;;
+esac
+fi ;;
 esac
 fi
- ;;
-esac
-fi
-
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_sizeof_quad_t" >&5
-printf "%s\n" "$bash_cv_sizeof_quad_t" >&6; }
-
-if test $bash_cv_sizeof_rlim_cur = $ac_cv_sizeof_long; then
-  bash_cv_type_rlimit='unsigned long'
-elif test $bash_cv_sizeof_rlim_cur = $ac_cv_sizeof_long_long; then
-  bash_cv_type_rlimit='unsigned long long'
-elif test $bash_cv_sizeof_rlim_cur = $ac_cv_sizeof_int; then
-  bash_cv_type_rlimit='unsigned int'
-elif test $bash_cv_sizeof_rlim_cur = $bash_cv_sizeof_quad_t; then
-  bash_cv_type_rlimit='quad_t'
-else
-  bash_cv_type_rlimit='unsigned long'
-fi
-
- ;;
+     ;;
 esac
 fi
 rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
 esac
 fi
-
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $bash_cv_type_rlimit" >&5
 printf "%s\n" "$bash_cv_type_rlimit" >&6; }
 printf "%s\n" "#define RLIMTYPE $bash_cv_type_rlimit" >>confdefs.h
@@ -20634,17 +20447,20 @@ if test ${bash_cv_struct_timezone_complete+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
-  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+  e)
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
+
 #if HAVE_SYS_TIME_H
 #include <sys/time.h>
 #endif
 #include <time.h>
+
 int
 main (void)
 {
-  struct timezone tz;
-  (void) sizeof tz;
+struct timezone tz; (void) sizeof tz;
+  ;
   return 0;
 }
 _ACEOF
@@ -20655,7 +20471,8 @@ else case e in #(
   e) bash_cv_struct_timezone_complete=no ;;
 esac
 fi
-rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
+ ;;
 esac
 fi
 
@@ -20665,6 +20482,8 @@ if test $bash_cv_struct_timezone_complete = yes; then
   printf "%s\n" "#define HAVE_STRUCT_TIMEZONE 1" >>confdefs.h
 
 fi
+
+
 
 
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for struct timespec in <time.h>" >&5

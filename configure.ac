@@ -23,13 +23,13 @@ dnl Process this file with autoconf to produce a configure script.
 
 AC_REVISION([for Bash 5.3, version 5.080])dnl
 
-define(bashvers, 5.3)
-define(relstatus, release)
+m4_define([bashvers], [5.3])
+m4_define([relstatus], [release])
 
 AC_INIT([bash], bashvers-relstatus, [bug-bash@gnu.org])
 
 dnl make sure we are using a recent autoconf version
-AC_PREREQ(2.69)
+AC_PREREQ([2.69])
 
 AC_CONFIG_SRCDIR(shell.h)
 dnl where to find install-sh, config.sub, and config.guess
@@ -1067,22 +1067,22 @@ AC_TYPE_SIZE_T
 AC_TYPE_INTPTR_T
 AC_TYPE_UINTPTR_T
 
-AC_CHECK_TYPE(ssize_t, int)
-AC_CHECK_TYPE(time_t, long)
+AC_CHECK_TYPE([ssize_t], [], [AC_DEFINE([ssize_t], [int])])
+AC_CHECK_TYPE([time_t], [], [AC_DEFINE([time_t], [long])])
 
 AC_TYPE_LONG_LONG_INT
 AC_TYPE_UNSIGNED_LONG_LONG_INT
 
 BASH_TYPE_SIG_ATOMIC_T
 
-AC_CHECK_SIZEOF(char, 1)
-AC_CHECK_SIZEOF(short, 2)
-AC_CHECK_SIZEOF(int, 4)
-AC_CHECK_SIZEOF(long, 4)
-AC_CHECK_SIZEOF(char *, 4)
-AC_CHECK_SIZEOF(size_t, 4)
-AC_CHECK_SIZEOF(double, 8)
-AC_CHECK_SIZEOF([long long], 8)
+AC_CHECK_SIZEOF([char])
+AC_CHECK_SIZEOF([short])
+AC_CHECK_SIZEOF([int])
+AC_CHECK_SIZEOF([long])
+AC_CHECK_SIZEOF([char *])
+AC_CHECK_SIZEOF([size_t])
+AC_CHECK_SIZEOF([double])
+AC_CHECK_SIZEOF([long long])
 
 BASH_TYPE_BITS16_T
 BASH_TYPE_U_BITS16_T
@@ -1125,13 +1125,13 @@ if test "$ac_cv_header_sys_socket_h" = "yes"; then
 BASH_CHECK_TYPE(socklen_t, [#include <sys/socket.h>], [unsigned int], HAVE_SOCKLEN_T)
 fi
 
-AC_CHECK_TYPE(quad_t, AC_DEFINE([HAVE_QUAD_T], [1]), [], )
+AC_CHECK_TYPE([quad_t], [AC_DEFINE([HAVE_QUAD_T], [1])], [])
 BASH_TYPE_RLIMIT
 
 AC_TYPE_INTMAX_T
 AC_TYPE_UINTMAX_T
 
-AC_CHECK_SIZEOF(intmax_t, 8)
+AC_CHECK_SIZEOF([intmax_t])
 
 dnl presence and contents of structures used by system calls
 BASH_STRUCT_TERMIOS_LDISC
