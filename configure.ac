@@ -741,6 +741,16 @@ whp_archive_command ()
 }
 AR=$(whp_archive_command "$AR")
 RANLIB=$(whp_archive_command "$RANLIB")
+dnl Site files and cross caches can preseed either AC_CHECK_TOOL lookup.
+dnl Keep automatic discovery cached only for tools the caller did not set.
+if test -n "$AR"; then
+  AS_UNSET([ac_cv_prog_AR])
+  AS_UNSET([ac_cv_prog_ac_ct_AR])
+fi
+if test -n "$RANLIB"; then
+  AS_UNSET([ac_cv_prog_RANLIB])
+  AS_UNSET([ac_cv_prog_ac_ct_RANLIB])
+fi
 AC_CHECK_TOOL([AR], [ar])
 dnl Set default for ARFLAGS, since autoconf does not have a macro for it.
 dnl This allows people to set it when running configure or make

@@ -12,9 +12,16 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 test -n "$AR" || { echo "no archiver selected" >&2; exit 1; }
 
+# Put the provider first so the linker must resolve a reference from
+# a later member, as it does for Bash's multi-object libraries.
+cat >"$work/provider.c" <<'END_C'
+int whp_archive_value(void);
+int whp_archive_value(void) { return 42; }
+END_C
 cat >"$work/member.c" <<'END_C'
+extern int whp_archive_value(void);
 int whp_archive_probe(void);
-int whp_archive_probe(void) { return 42; }
+int whp_archive_probe(void) { return whp_archive_value(); }
 END_C
 cat >"$work/main.c" <<'END_C'
 extern int whp_archive_probe(void);
@@ -22,8 +29,10 @@ int main(void) { return whp_archive_probe() != 42; }
 END_C
 
 # Keep the working directory unchanged for relative tool paths and flags.
-eval "$CC $CPPFLAGS $CFLAGS -c \"$work/member.c\" -o \"$work/member.$OBJEXT\""
-eval "$AR $ARFLAGS \"$work/libprobe.a\" \"$work/member.$OBJEXT\""
+for source in provider member; do
+    eval "$CC $CPPFLAGS $CFLAGS -c \"$work/$source.c\" -o \"$work/$source.$OBJEXT\""
+done
+eval "$AR $ARFLAGS \"$work/libprobe.a\" \"$work/provider.$OBJEXT\" \"$work/member.$OBJEXT\""
 # A command that exits zero without producing a normal archive is not
 # a successful writer.  Thin archives are not self-contained libraries.
 test -f "$work/libprobe.a"
@@ -31,5 +40,6 @@ test "$(LC_ALL=C dd if="$work/libprobe.a" bs=8 count=1 2>/dev/null)" = '!<arch>'
 if test -n "$RANLIB"; then
     eval "$RANLIB \"$work/libprobe.a\""
 fi
+rm -f "$work/provider.$OBJEXT" "$work/member.$OBJEXT"
 eval "$CC $CPPFLAGS $CFLAGS $LDFLAGS \"$work/main.c\" \"$work/libprobe.a\" $LIBS -o \"$work/probe$EXEEXT\""
 test -f "$work/probe$EXEEXT"

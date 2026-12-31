@@ -36,9 +36,15 @@ def check_tool_paths(root, ar, ranlib):
                RANLIB=str(tools / "ranlib"))
     configure = ["sh", str(ROOT / "configure"), "-C", "--disable-nls",
                  "--without-bash-malloc"]
+    # A site or cross-build cache can name a different, working pair.
+    # Exercise both the prefixed and unprefixed Autoconf lookups.
+    env.update(ac_cv_prog_AR=ar, ac_cv_prog_ac_ct_RANLIB=ranlib)
     run(configure, cwd=build, env=env)
+    assert log.read_text().splitlines() == ["ar", "ranlib"]
     log.unlink()
-    # Cached tool discovery must still run the archive probe.
+    env.pop("ac_cv_prog_AR")
+    env.pop("ac_cv_prog_ac_ct_RANLIB")
+    env.update(ac_cv_prog_ac_ct_AR=ar, ac_cv_prog_RANLIB=ranlib)
     run(configure, cwd=build, env=env)
     assert log.read_text().splitlines() == ["ar", "ranlib"]
     log.unlink()
@@ -69,6 +75,17 @@ def main():
         probe('t', good=False)
         probe('cr', archiver=':', good=False)
         probe('cr', indexer='false', good=False)
+        # A single-member archive can link even if a wrapper drops inputs.
+        lossy = root / 'one-member-ar'
+        lossy.write_text(f'#!/bin/sh\nexec {shlex.quote(ar)} "$1" "$2" "$3"\n')
+        lossy.chmod(0o755)
+        probe('cr', archiver=shlex.quote(str(lossy)), good=False)
+        llvm_ar = shutil.which('llvm-ar')
+        llvm_ranlib = shutil.which('llvm-ranlib')
+        if llvm_ar and llvm_ranlib:
+            probe('cr', archiver=shlex.quote(llvm_ar), indexer=shlex.quote(llvm_ranlib))
+            probe('crT', archiver=shlex.quote(llvm_ar), indexer=shlex.quote(llvm_ranlib),
+                  good=False)
         version = subprocess.run([ar, '--version'], text=True, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT).stdout
         if 'GNU ar' in version:
