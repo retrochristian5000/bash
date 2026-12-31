@@ -117,7 +117,7 @@ static int argc;	/* The number of arguments present in ARGV. */
 static char **argv;	/* The argument list. */
 static int noeval;
 
-static void test_syntax_error (char *, char *) __attribute__((__noreturn__));
+static void test_syntax_error (const char *, const char *) __attribute__((__noreturn__));
 static void beyond (void) __attribute__((__noreturn__));
 static void integer_expected_error (char *) __attribute__((__noreturn__));
 
@@ -140,7 +140,7 @@ static int arithcomp (char *, char *, int, int);
 static int patcomp (char *, char *, int);
 
 static void
-test_syntax_error (char *format, char *arg)
+test_syntax_error (const char *format, const char *arg)
 {
   builtin_error (format, arg);
   test_exit (TEST_ERREXIT_STATUS);

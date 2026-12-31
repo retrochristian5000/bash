@@ -82,7 +82,7 @@ extern const char * const bash_license;
 static void show_builtin_command_help (void);
 static int open_helpfile (const char *);
 static void show_desc (char *, int);
-static void show_manpage (char *, int);
+static int show_manpage (char *, int);
 static void show_longdoc (int);
 
 /* Print out a list of the known functions in the shell, and what they do.
@@ -93,7 +93,7 @@ help_builtin (WORD_LIST *list)
 {
   register int i;
   char *pattern, *name;
-  int match_found, sflag, dflag, mflag, m, pass, this_found;
+  int status, match_found, sflag, dflag, mflag, m, pass, this_found;
   size_t plen;
 
   dflag = sflag = mflag = 0;
@@ -135,6 +135,7 @@ help_builtin (WORD_LIST *list)
       printf ("%s", _("'\n\n"));
     }
 
+  status = EXECUTION_SUCCESS;
   for (match_found = 0, pattern = ""; list; list = list->next)
     {
       pattern = list->word->word;
@@ -165,7 +166,8 @@ help_builtin (WORD_LIST *list)
 		    }
 	          else if (mflag)
 		    {
-		      show_manpage (name, i);
+		      if (show_manpage (name, i) != EXECUTION_SUCCESS)
+			status = EXECUTION_FAILURE;
 		      continue;
 		    }
 
@@ -186,7 +188,7 @@ help_builtin (WORD_LIST *list)
       return (EXECUTION_FAILURE);
     }
 
-  return (sh_chkwrite (EXECUTION_SUCCESS));
+  return (sh_chkwrite (status));
 }
 
 void
@@ -283,39 +285,42 @@ show_desc (char *name, int i)
 }
 
 /* Print builtin help in pseudo-manpage format. */
-static void
+static int
 show_manpage (char *name, int i)
 {
   register int j;
   ssize_t r;
   char * const *doc;
-  char *line;
+  char *file_text;
+  const char *line;
   int fd, usefile;
 
   doc = shell_builtins[i].long_doc;
 
+  file_text = (char *)NULL;
   usefile = (doc && doc[0] && *doc[0] == '/' && doc[1] == (char *)NULL);
   if (usefile)
     {
       fd = open_helpfile (doc[0]);
       if (fd < 0)
-	return;
-      r = zmapfd (fd, &line, doc[0]);
+	return (EXECUTION_FAILURE);
+      r = zmapfd (fd, &file_text, doc[0]);
       if (r < 0)
 	{
 	  builtin_error ("%s: %s: %s", doc[0], _("read error"), strerror (errno));
-	  free (line);
-	  line = (char *)NULL;
+	  close (fd);
+	  return (EXECUTION_FAILURE);
 	}
       close (fd);
+      line = file_text;
     }
   else
-    line = doc ? _(doc[0]) : (char *)NULL;
+    line = doc && doc[0] ? _(doc[0]) : "";
 
   /* NAME */
   printf ("NAME\n");
   printf ("%*s%s - ", BASE_INDENT, " ", name);
-  for (j = 0; line && line[j]; j++)
+  for (j = 0; line[j]; j++)
     {
       putchar (line[j]);
       if (line[j] == '\n')
@@ -335,12 +340,12 @@ show_manpage (char *name, int i)
   printf ("DESCRIPTION\n");
   if (usefile == 0)
     {
-      for (j = 0; doc[j]; j++)
+      for (j = 0; doc && doc[j]; j++)
         printf ("%*s%s\n", BASE_INDENT, " ", _(doc[j]));
     }
   else
     {
-      for (j = 0; line && line[j]; j++)
+      for (j = 0; line[j]; j++)
 	{
 	  putchar (line[j]);
 	  if (line[j] == '\n')
@@ -363,8 +368,32 @@ show_manpage (char *name, int i)
   printf ("%s\n", _(bash_license));
 
   fflush (stdout);
-  if (usefile)
-    free (line);
+  FREE (file_text);
+  return (EXECUTION_SUCCESS);
+}
+
+/* Match the wide-character layout, including the spare terminal column
+   on the right. WIDTH is at least four and includes the status marker. */
+static size_t
+format_help_column (int i, char *buf, size_t width, int right)
+{
+  const char *helpdoc;
+  size_t len;
+
+  helpdoc = _(shell_builtins[i].short_doc);
+  len = strlen (helpdoc);
+  if (len > width - 2)
+    len = width - 2;
+  buf[0] = (shell_builtins[i].flags & BUILTIN_ENABLED) ? ' ' : '*';
+  memcpy (buf + 1, helpdoc, len);
+  if (len >= width - 3)
+    {
+      if (right)
+        len--;
+      buf[len] = '>';
+    }
+  buf[len + 1] = '\0';
+  return len + 1;
 }
 
 static void
@@ -372,15 +401,8 @@ dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 {
   int j;
   size_t dispcols;
-  char *helpdoc;
 
-  /* first column */
-  helpdoc = _(shell_builtins[i].short_doc);
-
-  buf[0] = (shell_builtins[i].flags & BUILTIN_ENABLED) ? ' ' : '*';
-  strncpy (buf + 1, helpdoc, width - 2);
-  buf[width - 2] = '>';		/* indicate truncation */
-  buf[width - 1] = '\0';
+  dispcols = format_help_column (i, buf, width, 0);
   printf ("%s", buf);
   if (((i << 1) >= num_shell_builtins) || (i+height >= num_shell_builtins))
     {
@@ -388,19 +410,10 @@ dispcolumn (int i, char *buf, size_t bufsize, int width, int height)
       return;
     }
 
-  dispcols = strlen (buf);
-  /* two spaces */
   for (j = dispcols; j < width; j++)
     putc (' ', stdout);
 
-  /* second column */
-  helpdoc = _(shell_builtins[i+height].short_doc);
-
-  buf[0] = (shell_builtins[i+height].flags & BUILTIN_ENABLED) ? ' ' : '*';
-  strncpy (buf + 1, helpdoc, width - 3);
-  buf[width - 3] = '>';		/* indicate truncation */
-  buf[width - 2] = '\0';
-
+  format_help_column (i + height, buf, width, 1);
   printf ("%s\n", buf);
 }
 
@@ -410,7 +423,7 @@ wdispcolumn (int i, char *buf, size_t bufsize, int width, int height)
 {
   int j;
   int dispcols, dispchars;
-  char *helpdoc;
+  const char *helpdoc;
   wchar_t *wcstr;
   size_t slen, n;
 
