@@ -15,6 +15,29 @@ def run(args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
 
 
+def check_regeneration(build, path):
+    # Exercise the generated Makefile without rewriting the source checkout.
+    recipe = path / 'fixture.mk'
+    shutil.copyfile(build / 'Makefile', recipe)
+    tools = path / 'host tools'
+    tools.mkdir()
+    generator = tools / 'autoconf'
+    generator.write_text('#!/bin/sh\nprintf "%s\\n" "selected $*" > configure\n')
+    generator.chmod(0o755)
+    make = ['make', '-f', 'fixture.mk', 'srcdir=.', 'regen-configure']
+    output = path / 'configure'
+    env = dict(os.environ, AUTOCONF=str(generator))
+    run(make, cwd=path, env=env)
+    assert output.read_text() == 'selected \n'
+    env['PATH'] = str(tools) + os.pathsep + env['PATH']
+    run(make + ['AUTOCONF=autoconf -f'], cwd=path, env=env)
+    assert output.read_text() == 'selected -f\n'
+    env.pop('AUTOCONF')
+    output.unlink()
+    run(make[:-1] + ['configure'], cwd=path, env=env)
+    assert output.read_text() == 'selected \n'
+
+
 def main():
     build = pathlib.Path(sys.argv[1]).resolve()
     config = (build / 'config.h').read_text()
@@ -23,6 +46,7 @@ def main():
     cc = shlex.split(os.environ.get('CC', 'cc'))
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp)
+        check_regeneration(build, path)
         # The original unused assignment could disappear at -O2.
         src = path / 'errlist.c'
         exe = path / 'errlist'

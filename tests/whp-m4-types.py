@@ -7,7 +7,8 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-autoconf = shlex.split(os.environ.get("AUTOCONF", "autoconf"))
+command = os.environ.get("AUTOCONF") or "autoconf"
+autoconf = [command] if os.path.isfile(command) else shlex.split(command)
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)

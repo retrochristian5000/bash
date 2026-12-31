@@ -6,10 +6,12 @@ on:
       - 'aclocal.m4'
       - 'configure'
       - 'configure.ac'
+      - 'Makefile.in'
       - 'config.h.in'
       - 'include/posixwait.h'
       - 'jobs.c'
       - 'tests/whp-autoconf-probes.py'
+      - 'tests/whp-m4-types.py'
       - '.github/workflows/whp-autoconf-probes.yml'
   workflow_dispatch:
 permissions:

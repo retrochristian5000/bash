@@ -873,10 +873,12 @@ $(SUPPORT_DIR)/bashbug.sh: $(SUPPORT_DIR)/bashbug.sh.in
 
 # Checkout timestamps do not establish that the shipped script is stale.
 # Regenerate on request or if the script is missing.
-AUTOCONF = autoconf
 .PHONY: regen-configure
 regen-configure $(srcdir)/configure:
-	cd "$(srcdir)" && $(AUTOCONF)
+	cd "$(srcdir)" && { \
+	  tool=$${AUTOCONF:-autoconf}; \
+	  if test -f "$$tool"; then "$$tool"; else set -f; $$tool; fi; \
+	}
 
 # for chet
 reconfig: force
