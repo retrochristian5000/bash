@@ -3760,6 +3760,17 @@ then :
 fi
 
 
+if test "$opt_readline" != yes; then
+  if test "x$enable_progcomp" = xyes; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: ignoring --enable-progcomp because Readline is disabled" >&5
+printf "%s\n" "$as_me: WARNING: ignoring --enable-progcomp because Readline is disabled" >&2;}
+  fi
+  opt_progcomp=no
+fi
+if test "x$enable_cond_regexp" = xyes && test "$opt_cond_command" != yes; then
+  as_fn_error $? "--enable-cond-regexp requires --enable-cond-command" "$LINENO" 5
+fi
+
 
 
 
@@ -9458,8 +9469,8 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
         LIBS=$save_LIBS
         test $gl_pthread_api = yes && break
       done
-      echo "$as_me:9461: gl_pthread_api=$gl_pthread_api" >&5
-      echo "$as_me:9462: LIBPTHREAD=$LIBPTHREAD" >&5
+      echo "$as_me:9472: gl_pthread_api=$gl_pthread_api" >&5
+      echo "$as_me:9473: LIBPTHREAD=$LIBPTHREAD" >&5
 
       gl_pthread_in_glibc=no
       # On Linux with glibc >= 2.34, libc contains the fully functional
@@ -9485,7 +9496,7 @@ rm -rf conftest*
 
           ;;
       esac
-      echo "$as_me:9488: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
+      echo "$as_me:9499: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
 
       # Test for libpthread by looking for pthread_kill. (Not pthread_self,
       # since it is defined as a macro on OSF/1.)
@@ -9663,7 +9674,7 @@ fi
 
         fi
       fi
-      echo "$as_me:9666: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
+      echo "$as_me:9677: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
     fi
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether POSIX threads API is available" >&5
 printf %s "checking whether POSIX threads API is available... " >&6; }
@@ -9910,8 +9921,8 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
         LIBS=$save_LIBS
         test $gl_pthread_api = yes && break
       done
-      echo "$as_me:9913: gl_pthread_api=$gl_pthread_api" >&5
-      echo "$as_me:9914: LIBPTHREAD=$LIBPTHREAD" >&5
+      echo "$as_me:9924: gl_pthread_api=$gl_pthread_api" >&5
+      echo "$as_me:9925: LIBPTHREAD=$LIBPTHREAD" >&5
 
       gl_pthread_in_glibc=no
       # On Linux with glibc >= 2.34, libc contains the fully functional
@@ -9937,7 +9948,7 @@ rm -rf conftest*
 
           ;;
       esac
-      echo "$as_me:9940: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
+      echo "$as_me:9951: gl_pthread_in_glibc=$gl_pthread_in_glibc" >&5
 
       # Test for libpthread by looking for pthread_kill. (Not pthread_self,
       # since it is defined as a macro on OSF/1.)
@@ -10115,7 +10126,7 @@ fi
 
         fi
       fi
-      echo "$as_me:10118: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
+      echo "$as_me:10129: LIBPMULTITHREAD=$LIBPMULTITHREAD" >&5
     fi
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether POSIX threads API is available" >&5
 printf %s "checking whether POSIX threads API is available... " >&6; }
@@ -16096,6 +16107,11 @@ then :
 
 fi
 
+
+if test "x$enable_cond_regexp" = xyes &&
+   test "$ac_cv_header_regex_h:$ac_cv_func_regcomp:$ac_cv_func_regexec" != yes:yes:yes; then
+  as_fn_error $? "--enable-cond-regexp requires regex.h, regcomp and regexec" "$LINENO" 5
+fi
 
 ac_fn_c_check_func "$LINENO" "vasprintf" "ac_cv_func_vasprintf"
 if test "x$ac_cv_func_vasprintf" = xyes
@@ -22943,6 +22959,12 @@ elif test $bash_cv_dev_fd = "nodir"; then
 
 fi
 
+if test "x$enable_process_substitution" = xyes && test "$bash_cv_sys_named_pipes" = missing; then
+  case "$bash_cv_dev_fd" in
+    standard|whacky|nodir) ;;
+    *) as_fn_error $? "--enable-process-substitution requires file descriptor paths or named pipes" "$LINENO" 5 ;;
+  esac
+fi
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether /dev/stdin stdout stderr are available" >&5
 printf %s "checking whether /dev/stdin stdout stderr are available... " >&6; }
 if test ${bash_cv_dev_stdin+y}

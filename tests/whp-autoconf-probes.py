@@ -15,6 +15,38 @@ def run(args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
 
 
+def check_feature_requests(path):
+    # Reuse host probes, overriding individual results as a cross build can.
+    work = path / 'features'
+    work.mkdir()
+    def configure(*args, error=None, **answers):
+        result = subprocess.run(
+            [str(ROOT / 'configure'), '-C', '--disable-nls', '--disable-readline',
+             *args], cwd=work, env=dict(os.environ, **answers),
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if error is None:
+            assert result.returncode == 0, result.stdout[-1000:]
+        else:
+            assert result.returncode != 0 and error in result.stdout, result.stdout[-1000:]
+        return result.stdout
+
+    # Defaults can degrade gracefully even when both capabilities are absent.
+    unavailable = dict(bash_cv_dev_fd='absent', bash_cv_sys_named_pipes='missing')
+    log = configure('--enable-progcomp', ac_cv_func_regexec='no', **unavailable)
+    assert 'ignoring --enable-progcomp' in log
+    assert '#define PROGRAMMABLE_COMPLETION 1' not in (work / 'config.h').read_text()
+    configure('--enable-cond-regexp', '--disable-cond-command',
+              error='--enable-cond-regexp requires --enable-cond-command')
+    configure('--enable-cond-regexp', ac_cv_func_regexec='no',
+              error='--enable-cond-regexp requires regex.h')
+    configure('--enable-process-substitution', **unavailable,
+              error='--enable-process-substitution requires file descriptor paths')
+    configure('--enable-process-substitution', bash_cv_dev_fd='absent',
+              bash_cv_sys_named_pipes='present')
+    configure('--enable-process-substitution', bash_cv_dev_fd='standard',
+              bash_cv_sys_named_pipes='missing')
+
+
 def check_regeneration(build, path):
     # Exercise the generated Makefile without rewriting the source checkout.
     recipe = path / 'fixture.mk'
@@ -47,6 +79,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp)
         check_regeneration(build, path)
+        check_feature_requests(path)
         # The original unused assignment could disappear at -O2.
         src = path / 'errlist.c'
         exe = path / 'errlist'

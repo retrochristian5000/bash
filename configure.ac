@@ -261,6 +261,18 @@ AC_ARG_ENABLE(mem-scramble, AS_HELP_STRING([--enable-mem-scramble], [scramble me
 AC_ARG_ENABLE(profiling, AS_HELP_STRING([--enable-profiling], [allow profiling with gprof]), opt_profiling=$enableval)
 AC_ARG_ENABLE(static-link, AS_HELP_STRING([--enable-static-link], [link bash statically, for use as a root shell]), opt_static_link=$enableval)
 
+dnl The opt_* defaults permit feature pruning in config-bot.h. Diagnose
+dnl explicit requests separately. Preserve progcomp's documented fallback.
+if test "$opt_readline" != yes; then
+  if test "x$enable_progcomp" = xyes; then
+    AC_MSG_WARN([ignoring --enable-progcomp because Readline is disabled])
+  fi
+  opt_progcomp=no
+fi
+if test "x$enable_cond_regexp" = xyes && test "$opt_cond_command" != yes; then
+  AC_MSG_ERROR([--enable-cond-regexp requires --enable-cond-command])
+fi
+
 dnl So-called `precious' variables
 AC_ARG_VAR([CC_FOR_BUILD], [C compiler used when compiling binaries used only at build time])
 AC_ARG_VAR([CFLAGS_FOR_BUILD], [Compilation options (CFLAGS) used when compiling binaries used only at build time])
@@ -969,6 +981,11 @@ AC_CHECK_FUNCS(bcopy bzero clock_gettime confstr faccessat fnmatch \
 		sysconf syslog tcgetattr tcgetwinsize tcsetwinsize \
 		times ttyname tzset unsetenv)
 
+if test "x$enable_cond_regexp" = xyes &&
+   test "$ac_cv_header_regex_h:$ac_cv_func_regcomp:$ac_cv_func_regexec" != yes:yes:yes; then
+  AC_MSG_ERROR([--enable-cond-regexp requires regex.h, regcomp and regexec])
+fi
+
 AC_CHECK_FUNCS(vasprintf asprintf)
 AC_CHECK_FUNCS(isascii isblank isgraph isprint isspace isxdigit)
 AC_CHECK_FUNCS(getpwent getpwnam getpwuid)
@@ -1251,6 +1268,12 @@ AC_SUBST(TERMCAP_LIB)
 AC_SUBST(TERMCAP_DEP)
 
 BASH_CHECK_DEV_FD
+if test "x$enable_process_substitution" = xyes && test "$bash_cv_sys_named_pipes" = missing; then
+  case "$bash_cv_dev_fd" in
+    standard|whacky|nodir) ;;
+    *) AC_MSG_ERROR([--enable-process-substitution requires file descriptor paths or named pipes]) ;;
+  esac
+fi
 BASH_CHECK_DEV_STDIN
 BASH_SYS_DEFAULT_MAIL_DIR
 

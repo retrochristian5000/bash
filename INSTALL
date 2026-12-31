@@ -374,8 +374,9 @@ does not provide the necessary support.
 
 ‘--enable-cond-regexp’
      Include support for matching POSIX regular expressions using the
-     ‘=~’ binary operator in the ‘[[’ conditional command.  (*note
-     Conditional Constructs::).
+     ‘=~’ binary operator in the ‘[[’ conditional command.  An explicit
+     request requires ‘--enable-cond-command’, ‘regex.h’, ‘regcomp’, and
+     ‘regexec’.  (*note Conditional Constructs::).
 
 ‘--enable-coprocesses’
      Include support for coprocesses and the ‘coproc’ reserved word
@@ -450,8 +451,8 @@ does not provide the necessary support.
      redirections (*note Redirections::).
 
 ‘--enable-process-substitution’
-     This enables process substitution (*note Process Substitution::) if
-     the operating system provides the necessary support.
+     Enable process substitution (*note Process Substitution::).  An
+     explicit request requires file descriptor paths or named pipes.
 
 ‘--enable-progcomp’
      Enable the programmable completion facilities (*note Programmable

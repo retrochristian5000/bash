@@ -10759,6 +10759,8 @@ Include support for the @code{[[} conditional command.
 @item --enable-cond-regexp
 Include support for matching @sc{posix} regular expressions using the
 @samp{=~} binary operator in the @code{[[} conditional command.
+An explicit request requires @option{--enable-cond-command},
+@file{regex.h}, @code{regcomp}, and @code{regexec}.
 (@pxref{Conditional Constructs}).
 
 @item --enable-coprocesses
@@ -10836,8 +10838,8 @@ This enables the special handling of filenames of the form
 when used in redirections (@pxref{Redirections}).
 
 @item --enable-process-substitution
-This enables process substitution (@pxref{Process Substitution}) if
-the operating system provides the necessary support.
+Enable process substitution (@pxref{Process Substitution}).
+An explicit request requires file descriptor paths or named pipes.
 
 @item --enable-progcomp
 Enable the programmable completion facilities
