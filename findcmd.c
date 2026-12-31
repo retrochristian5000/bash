@@ -71,11 +71,9 @@ static char *file_to_lose_on;
    make sure it still exists. */
 int check_hashed_filenames = CHECKHASH_DEFAULT;
 
-/* DOT_FOUND_IN_SEARCH becomes non-zero when find_user_command ()
-   encounters a `.' as the directory pathname while scanning the
-   list of possible pathnames; i.e., if `.' comes before the directory
-   containing the file of interest. */
-int dot_found_in_search = 0;
+/* Cache flags accumulated up to and including the matching PATH entry. */
+int dot_found_in_search;
+int relative_path_found_in_search;
 
 /* Set up EXECIGNORE; a blacklist of patterns that executable files should not
    match. */
@@ -301,7 +299,10 @@ _find_user_command_internal (const char *name, int flags)
   path_list = path_value ("PATH", 1);
 
   if (path_list == 0)
-    return (savestring (name));
+    {
+      dot_found_in_search = relative_path_found_in_search = 1;
+      return (savestring (name));
+    }
 
   cmd = find_user_command_in_path (name, path_list, flags, (int *)0);
 
@@ -429,11 +430,11 @@ search_for_command (const char *pathname, int flags)
 	{
 	  if (STREQ (command, pathname) && path_list == 0)
 	    {
-	      dot_found_in_search = 1;
+	      dot_found_in_search = relative_path_found_in_search = 1;
 	      st = file_status (pathname);
 	    }
 	  if (st & FS_EXECABLE)
-	    phash_insert ((char *)pathname, command, dot_found_in_search, 1);
+	    phash_insert_path ((char *)pathname, command, 1);
 	}
 
       if (flags & CMDSRCH_STDPATH)
@@ -481,7 +482,7 @@ user_command_matches (const char *name, int flags, int state)
 	{
 	  name_len = strlen (name);
 	  file_to_lose_on = (char *)NULL;
-	  dot_found_in_search = 0;
+	  dot_found_in_search = relative_path_found_in_search = 0;
 	  if (stat (".", &dotinfo) < 0)
 	    dotinfo.st_dev = dotinfo.st_ino = 0;	/* so same_file won't match */
 	  path_list = path_value ("PATH", 0);
@@ -553,10 +554,9 @@ find_in_path_element (const char *name, char *path, int flags, size_t name_len, 
 
   xpath = (posixly_correct == 0 && *path == '~') ? bash_tilde_expand (path, 0) : path;
 
-  /* Remember the location of "." in the path, in all its forms
-     (as long as they begin with a `.', e.g. `./.') */
-  /* We could also do this or something similar for all relative pathnames
-     found while searching PATH. */
+  /* Even an absolute match can be shadowed after a directory change. */
+  if (RELPATH (xpath))
+    relative_path_found_in_search = 1;
   if (dot_found_in_search == 0 && *xpath == '.')
     dot_found_in_search = same_file (".", xpath, dotinfop, (struct stat *)NULL);
 
@@ -638,9 +638,7 @@ find_user_command_in_path (const char *name, char *path_list, int flags, int *rf
   size_t name_len;
   struct stat dotinfo;
 
-  /* We haven't started looking, so we certainly haven't seen
-     a `.' as the directory path yet. */
-  dot_found_in_search = 0;
+  dot_found_in_search = relative_path_found_in_search = 0;
 
   if (rflagsp)
     *rflagsp = 0;
@@ -669,7 +667,7 @@ find_user_command_in_path (const char *name, char *path_list, int flags, int *rf
       if (path == 0)
 	break;
 
-      /* Side effects: sets dot_found_in_search, possibly sets
+      /* Side effects: updates search flags, possibly sets
 	 file_to_lose_on. */
       full_path = find_in_path_element (name, path, flags, name_len, &dotinfo, &rflags);
       free (path);

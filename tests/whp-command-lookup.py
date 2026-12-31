@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory(prefix="bash-lookup-") as name:
     os.mkfifo(a / "fifo")
     (a / "fifo").chmod(0o755)
     program(b / "fifo", "regular")
+    (b / "bin").mkdir()
+    program(b / "bin" / "normal", "local")
     env = dict(os.environ, A=str(a), B=str(b))
     script = r'''
 set -eu
@@ -92,6 +94,37 @@ hash normal
 eq "$(hash -t normal)" "$A/normal"
 eq "$(type -P "$B/normal")" "$B/normal"
 eq "$(normal)" first
+
+# A relative directory can gain or lose priority after cd. Exercise
+# both automatic insertion and the hash builtin, with checkhash off.
+cd "$A"
+PATH="bin:$A"
+normal > "$A/result"
+eq "$(< "$A/result")" first
+eq "$(hash -t normal)" "$A/normal"
+hash -p "$A/normal" pinned
+BASH_CMDS[assigned]="$A/normal"
+if cd "$A/missing" 2>/dev/null; then fail unexpected-cd; fi
+eq "$(hash -t normal)" "$A/normal"
+cd "$B"
+eq "$(type -P normal)" "bin/normal"
+eq "$(normal)" local
+eq "$(pinned)" first
+eq "$(assigned)" first
+hash normal
+set +h
+cd "$A"
+set -h
+eq "$(command -v normal)" "$A/normal"
+eq "$(normal)" first
+
+# An absolute hit before the relative directory survives cd.
+PATH="$A:bin"
+hash normal
+eq "$(hash -t normal)" "$A/normal"
+cd "$B"
+eq "$(hash -t normal)" "$A/normal"
+
 printf 'command lookup cases passed\n'
 '''
     subprocess.run([bash, "--noprofile", "--norc", "-c", script],

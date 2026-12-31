@@ -222,7 +222,7 @@ add_hashed_command (char *w, int quiet)
       phash_remove (w);
       full_path = find_user_command (w);
       if (full_path && executable_file (full_path))
-	phash_insert (w, full_path, dot_found_in_search, 0);
+	phash_insert_path (w, full_path, 0);
       else
 	{
 	  if (quiet == 0)

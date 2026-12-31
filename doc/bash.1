@@ -10461,6 +10461,9 @@ The
 option causes the shell to forget all
 remembered locations.
 Assigning to the \fBPATH\fP variable also clears all hashed filenames.
+After a successful directory change, the shell forgets locations whose
+\fBPATH\fP search encountered a relative directory before or at the match.
+Locations set explicitly with \fBhash \-p\fP or \fBBASH_CMDS\fP are retained.
 The
 .B \-d
 option causes the shell to forget the remembered location of each \fIname\fP.

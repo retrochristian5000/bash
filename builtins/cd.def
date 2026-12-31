@@ -46,6 +46,7 @@ $PRODUCES cd.c
 
 #include "../shell.h"
 #include "../flags.h"
+#include "../hashcmd.h"
 #include "maxpath.h"
 #include "common.h"
 #include "bashgetopt.h"
@@ -139,6 +140,7 @@ bindpwd (int no_symlinks)
   int old_anm, r, canon_failed;
   SHELL_VAR *tvar;
 
+  phash_flush_relative ();
   r = sh_chkwrite (EXECUTION_SUCCESS);
 
 #define tcwd the_current_working_directory

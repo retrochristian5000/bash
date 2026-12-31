@@ -37,6 +37,8 @@
 
 HASH_TABLE *hashed_filenames = (HASH_TABLE *)NULL;
 
+static int have_cwd_entries;
+
 static void phash_freedata (PTR_T);
 
 void
@@ -58,19 +60,13 @@ phash_flush (void)
 {
   if (hashed_filenames)
     hash_flush (hashed_filenames, phash_freedata);
+  have_cwd_entries = 0;
 }
 
-/* Remove FILENAME from the table of hashed commands. */
-int
-phash_remove (const char *filename)
+static int
+phash_remove_entry (const char *filename)
 {
-  register BUCKET_CONTENTS *item;
-
-  if (hashing_enabled == 0)
-    return 0;
-
-  if (hashed_filenames == 0)
-    return 1;
+  BUCKET_CONTENTS *item;
 
   item = hash_remove (filename, hashed_filenames, 0);
   if (item)
@@ -84,13 +80,37 @@ phash_remove (const char *filename)
   return 1;
 }
 
-/* Place FILENAME (key) and FULL_PATH (data->path) into the
-   hash table.  CHECK_DOT if non-null is for future calls to
-   phash_search (); it means that this file was found
-   in a directory in $PATH that is not an absolute pathname.
-   FOUND is the initial value for times_found. */
+/* Remove FILENAME from the table of hashed commands. */
+int
+phash_remove (const char *filename)
+{
+  return hashing_enabled ? phash_remove_entry (filename) : 0;
+}
+
+/* A successful cd changes relative PATH lookups even while set +h is
+   in effect. Explicit hash -p and BASH_CMDS assignments have no search flags. */
 void
-phash_insert (char *filename, char *full_path, int check_dot, int found)
+phash_flush_relative (void)
+{
+  int i;
+  BUCKET_CONTENTS *item, *next;
+
+  if (have_cwd_entries == 0)
+    return;
+
+  for (i = 0; i < hashed_filenames->nbuckets; i++)
+    for (item = hash_items (i, hashed_filenames); item; item = next)
+      {
+        next = item->next;
+        if (pathdata (item)->flags & HASH_CWD)
+          phash_remove_entry (item->key);
+      }
+  have_cwd_entries = 0;
+}
+
+/* Store the search flags and initial hit count with the pathname. */
+static void
+phash_store (char *filename, char *full_path, int flags, int found)
 {
   register BUCKET_CONTENTS *item;
 
@@ -109,12 +129,30 @@ phash_insert (char *filename, char *full_path, int check_dot, int found)
       item->data = xmalloc (sizeof (PATH_DATA));
     }
   pathdata(item)->path = savestring (full_path);
-  pathdata(item)->flags = 0;
-  if (check_dot)
-    pathdata(item)->flags |= HASH_CHKDOT;
+  pathdata(item)->flags = flags;
+  if (flags & HASH_CWD)
+    have_cwd_entries = 1;
   if (RELPATH (full_path))
     pathdata(item)->flags |= HASH_RELPATH;
   item->times_found = found;
+}
+
+void
+phash_insert (char *filename, char *full_path, int check_dot, int found)
+{
+  phash_store (filename, full_path, check_dot ? HASH_CHKDOT : 0, found);
+}
+
+/* Cache a PATH search, including relative directories before the match. */
+void
+phash_insert_path (char *filename, char *full_path, int found)
+{
+  int flags;
+
+  flags = dot_found_in_search ? HASH_CHKDOT : 0;
+  if (relative_path_found_in_search)
+    flags |= HASH_CWD;
+  phash_store (filename, full_path, flags, found);
 }
 
 /* Return the full pathname that FILENAME hashes to.  If FILENAME

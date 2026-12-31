@@ -32,12 +32,15 @@ typedef struct _pathdata {
 
 #define HASH_RELPATH	0x01	/* this filename is a relative pathname. */
 #define HASH_CHKDOT	0x02	/* check `.' since it was earlier in $PATH */
+#define HASH_CWD	0x04	/* PATH search encountered a relative directory */
 
 #define pathdata(x) ((PATH_DATA *)(x)->data)
 
 extern void phash_create (void);
 extern void phash_flush (void);
+extern void phash_flush_relative (void);
 
 extern void phash_insert (char *, char *, int, int);
+extern void phash_insert_path (char *, char *, int);
 extern int phash_remove (const char *);
 extern char *phash_search (const char *);

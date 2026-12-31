@@ -42,6 +42,7 @@ extern char *user_command_matches (const char *, int, int);
 extern void setup_exec_ignore (const char *);
 
 extern int dot_found_in_search;
+extern int relative_path_found_in_search;
 
 /* variables managed via shopt */
 extern int check_hashed_filenames;
