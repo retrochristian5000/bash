@@ -73,6 +73,9 @@ The file ‘configure.ac’ is used to create ‘configure’ by a program
 called Autoconf.  You only need ‘configure.ac’ if you want to change it
 or regenerate ‘configure’ using a newer version of Autoconf.  If you do
 this, make sure you are using Autoconf version 2.69 or newer.
+After editing ‘configure.ac’ or ‘aclocal.m4’, run ‘make regen-configure’
+from a configured build directory, then run ‘make’.  Ordinary builds use
+the supplied ‘configure’ regardless of checkout timestamps.
 
 You can remove the program binaries and object files from the source
 code directory by typing ‘make clean’.  To also remove the files that
