@@ -6195,14 +6195,22 @@ test -z "$INSTALL_DATA" && INSTALL_DATA='${INSTALL} -m 644'
 whp_archive_command ()
 {
   case "$1" in
-    /*)
+    */*)
       if test -f "$1" && test -x "$1"; then
-        printf '%s\n' "$1" | LC_ALL=C sed 's/[^a-zA-Z0-9_./+-]/\\&/g'
+        case "$1" in
+          /*) whp_archive_path=$1 ;;
+          *) whp_archive_path="$(pwd -P)/$1" ;;
+        esac
+        printf '%s\n' "$whp_archive_path" | LC_ALL=C sed 's/[^a-zA-Z0-9_./+-]/\\&/g'
         return
       fi ;;
   esac
   printf '%s\n' "$1"
 }
+whp_ar_explicit=no
+whp_ranlib_explicit=no
+test -z "$AR" || whp_ar_explicit=yes
+test -z "$RANLIB" || whp_ranlib_explicit=yes
 AR=$(whp_archive_command "$AR")
 RANLIB=$(whp_archive_command "$RANLIB")
 if test -n "$AR"; then
@@ -6432,12 +6440,33 @@ if CC="$CC" CPPFLAGS="$CPPFLAGS" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
 printf "%s\n" "yes" >&6; }
 else
   whp_archive_status=$?
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf "%s\n" "no" >&6; }
   if test "$whp_archive_status" -gt 128; then
     exit "$whp_archive_status"
   fi
-  as_fn_error $? "cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log" "$LINENO" 5
+  if test "$whp_ar_explicit:$whp_ranlib_explicit" != yes:yes &&
+     whp_archive_selection=$(CC="$CC" CPPFLAGS="$CPPFLAGS" CFLAGS="$CFLAGS" \
+       LDFLAGS="$LDFLAGS" LIBS="$LIBS" AR="$AR" ARFLAGS="$ARFLAGS" RANLIB="$RANLIB" \
+       OBJEXT="$ac_objext" EXEEXT="$ac_exeext" WHP_TOOL_PREFIX="$ac_tool_prefix" \
+       WHP_AR_EXPLICIT="$whp_ar_explicit" WHP_RANLIB_EXPLICIT="$whp_ranlib_explicit" \
+       CONFIG_SHELL="${CONFIG_SHELL-/bin/sh}" \
+       "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-check-archive.sh" --select 2>&5); then
+    AR=$(printf '%s\n' "$whp_archive_selection" | sed -n '1p')
+    RANLIB=$(printf '%s\n' "$whp_archive_selection" | sed -n '2p')
+    ac_cv_prog_AR=$AR
+    ac_cv_prog_ac_ct_AR=$AR
+    ac_cv_prog_RANLIB=$RANLIB
+    ac_cv_prog_ac_ct_RANLIB=$RANLIB
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes (recovered AR='$AR', RANLIB='$RANLIB')" >&5
+printf "%s\n" "yes (recovered AR='$AR', RANLIB='$RANLIB')" >&6; }
+  else
+    whp_archive_status=$?
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+    if test "$whp_archive_status" -gt 128; then
+      exit "$whp_archive_status"
+    fi
+    as_fn_error $? "cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log" "$LINENO" 5
+  fi
 fi
 for ac_prog in 'bison -y' byacc
 do

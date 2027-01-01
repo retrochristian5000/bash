@@ -743,14 +743,22 @@ dnl Leave command strings (including wrappers and RANLIB=:) intact.
 whp_archive_command ()
 {
   case "$1" in
-    /*)
+    */*)
       if test -f "$1" && test -x "$1"; then
-        printf '%s\n' "$1" | LC_ALL=C sed 's/[[^a-zA-Z0-9_./+-]]/\\&/g'
+        case "$1" in
+          /*) whp_archive_path=$1 ;;
+          *) whp_archive_path="$(pwd -P)/$1" ;;
+        esac
+        printf '%s\n' "$whp_archive_path" | LC_ALL=C sed 's/[[^a-zA-Z0-9_./+-]]/\\&/g'
         return
       fi ;;
   esac
   printf '%s\n' "$1"
 }
+whp_ar_explicit=no
+whp_ranlib_explicit=no
+test -z "$AR" || whp_ar_explicit=yes
+test -z "$RANLIB" || whp_ranlib_explicit=yes
 AR=$(whp_archive_command "$AR")
 RANLIB=$(whp_archive_command "$RANLIB")
 dnl Site files and cross caches can preseed either AC_CHECK_TOOL lookup.
@@ -778,11 +786,32 @@ if CC="$CC" CPPFLAGS="$CPPFLAGS" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" \
   AC_MSG_RESULT([yes])
 else
   whp_archive_status=$?
-  AC_MSG_RESULT([no])
   if test "$whp_archive_status" -gt 128; then
     exit "$whp_archive_status"
   fi
-  AC_MSG_ERROR([cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log])
+  if test "$whp_ar_explicit:$whp_ranlib_explicit" != yes:yes &&
+     whp_archive_selection=$(CC="$CC" CPPFLAGS="$CPPFLAGS" CFLAGS="$CFLAGS" \
+       LDFLAGS="$LDFLAGS" LIBS="$LIBS" AR="$AR" ARFLAGS="$ARFLAGS" RANLIB="$RANLIB" \
+       OBJEXT="$ac_objext" EXEEXT="$ac_exeext" WHP_TOOL_PREFIX="$ac_tool_prefix" \
+       WHP_AR_EXPLICIT="$whp_ar_explicit" WHP_RANLIB_EXPLICIT="$whp_ranlib_explicit" \
+       CONFIG_SHELL="${CONFIG_SHELL-/bin/sh}" \
+       "${CONFIG_SHELL-/bin/sh}" "$srcdir/support/whp-check-archive.sh" --select 2>&AS_MESSAGE_LOG_FD); then
+    AR=$(printf '%s\n' "$whp_archive_selection" | sed -n '1p')
+    RANLIB=$(printf '%s\n' "$whp_archive_selection" | sed -n '2p')
+    dnl Preserve the proven pair for subsequent Autoconf/gettext checks.
+    ac_cv_prog_AR=$AR
+    ac_cv_prog_ac_ct_AR=$AR
+    ac_cv_prog_RANLIB=$RANLIB
+    ac_cv_prog_ac_ct_RANLIB=$RANLIB
+    AC_MSG_RESULT([yes (recovered AR='$AR', RANLIB='$RANLIB')])
+  else
+    whp_archive_status=$?
+    AC_MSG_RESULT([no])
+    if test "$whp_archive_status" -gt 128; then
+      exit "$whp_archive_status"
+    fi
+    AC_MSG_ERROR([cannot create and link a static library with AR='$AR', ARFLAGS='$ARFLAGS', RANLIB='$RANLIB'; see config.log])
+  fi
 fi
 AC_PROG_YACC
 AC_PROG_MAKE_SET
